@@ -3,8 +3,9 @@ import { defineConfig } from "vitest/config";
 
 // In development the API is proxied to Django, so cookies and CSRF work on one origin.
 // changeOrigin stays false: Django then sees the browser's host (localhost:5173), and its CSRF origin
-// check passes for signed-in writes without a trusted-origins setting.
-const django = { target: "http://localhost:8000", changeOrigin: false };
+// check passes for signed-in writes without a trusted-origins setting. UDL_API_TARGET points it at a back
+// end on another address (the integrated demo kit sets it).
+const django = { target: process.env.UDL_API_TARGET ?? "http://localhost:8000", changeOrigin: false };
 
 export default defineConfig({
   plugins: [react()],

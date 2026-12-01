@@ -1,0 +1,23 @@
+# The integrated demo's own PostgreSQL for United Document Library. It is separate from every other UDL
+# database on this computer (its own container, volume and port), and listens on this computer only.
+name: udl-efb-integrated
+services:
+  db:
+    image: postgres:17
+    container_name: udl-efb-integrated-db
+    environment:
+      POSTGRES_DB: udl
+      POSTGRES_USER: udl
+      POSTGRES_PASSWORD: udl
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U udl -d udl"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
