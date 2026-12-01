@@ -1,0 +1,13 @@
+/* The super admin's Accounts and access page. Shell tokens only, so both themes follow. */
+.ac-status { padding: 0 18px; }
+.ac-status:not(:empty) { padding: 12px 18px 0; }
+.ac-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.ac-you { margin-left: 6px; font-size: 13px; color: var(--muted); }
+.ac-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 14px; }
+.ac-modes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ac-mode { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; }
+.ac-mode input { width: 18px; height: 18px; margin: 2px 0 0; }
+.ac-form { display: grid; gap: 16px; max-width: 640px; }
+.ac-meta { color: var(--muted); font-size: 13.5px; }
+.ac-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.ac-legend { padding: 0; margin-bottom: 8px; font: 700 14px var(--font-display); }

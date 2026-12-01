@@ -1,0 +1,198 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- TEAM 1 BROKEN SAMPLE. Elements are not in the urn:sample:fltpub:1.0 namespace. -->
+<manual id="WOM" docType="WOM">
+  <meta>
+    <docId>WOM</docId>
+    <title>Sample Worldwide Operations Manual</title>
+    <docType>WOM</docType>
+    <applicability>ALL</applicability>
+    <revision>8</revision>
+    <revisionDate>2026-03-01</revisionDate>
+    <effectiveDate>2026-03-15</effectiveDate>
+    <owner>Sample Technical Publications</owner>
+    <changeSummary>Team 1 broken upload sample.</changeSummary>
+    <classification>SYNTHETIC SAMPLE - NOT FOR OPERATIONAL USE</classification>
+  </meta>
+  <chapter id="wom-c01" number="01">
+    <title>International Operations General</title>
+    <section id="wom-s001" number="01.10">
+      <title>Documentation</title>
+      <topic id="wom-t0001" number="01.10.1">
+        <title>Documentation Topic 1</title>
+        <para id="wom-p00001">Values in this manual are invented and must not be used for any operational purpose. The Primary Electrical Bus switch position that differs from the expected state requires both pilots to record the condition if the indication does not stabilize within the sample interval. Refer to the related topic for additional sample context. The Autopilot Channel B selector position that differs from the expected state requires the pilot monitoring to record the condition when the associated caution light remains illuminated. Values in this manual are invented and must not be used for any operational purpose. If the Cabin Pressure Controller is inoperative, continue taxi only after both pilots has reviewed the associated sample guidance.</para>
+        <table id="wom-p00002">
+          <row header="true">
+            <cell>Condition</cell>
+            <cell>Sample value</cell>
+            <cell>Remarks</cell>
+          </row>
+          <row>
+            <cell>Probe Heat indication</cell>
+            <cell>14 units</cell>
+            <cell>Refer to related topic</cell>
+          </row>
+          <row>
+            <cell>Stall Warning indication</cell>
+            <cell>81 units</cell>
+            <cell>Normal</cell>
+          </row>
+          <row>
+            <cell>Cabin Pressure Controller indication</cell>
+            <cell>17 units</cell>
+            <cell>Advisory only</cell>
+          </row>
+          <row>
+            <cell>Speedbrake Handle selector position</cell>
+            <cell>8 units</cell>
+            <cell>Normal</cell>
+          </row>
+        </table>
+        <para id="wom-p00003">Refer to the related topic for additional sample context. The Center Tank Pumps status message that differs from the expected state requires the pilot monitoring to monitor the condition before the next phase of flight. The Autothrottle switch position that differs from the expected state requires the pilot monitoring to cross-check the condition before the next phase of flight. The Standby Hydraulic selector position that differs from the expected state requires the First Officer to record the condition if the indication does not stabilize within the sample interval. The Flight Management Computer switch position that differs from the expected state requires the Captain to confirm the condition when conditions permit. The Weather Radar advisory is expected to read within the sample range of 2 to 12 units during engine start.</para>
+        <table id="wom-p00004">
+          <row header="true">
+            <cell>Condition</cell>
+            <cell>Sample value</cell>
+            <cell>Remarks</cell>
+          </row>
+          <row>
+            <cell>Stall Warning switch position</cell>
+            <cell>94 units</cell>
+            <cell>Monitor</cell>
+          </row>
+          <row>
+            <cell>Bleed Air Supply status message</cell>
+            <cell>29 units</cell>
+            <cell>Monitor</cell>
+          </row>
+          <row>
+            <cell>Ground Proximity Monitor quantity display</cell>
+            <cell>64 units</cell>
+            <cell>Refer to related topic</cell>
+          </row>
+          <row>
+            <cell>Cockpit Voice Recorder annunciation</cell>
+            <cell>76 units</cell>
+            <cell>Monitor</cell>
+          </row>
+        </table>
+        <caution id="wom-p00005">This text is fictional and exists only to give the prototype realistic volume and structure. If the Cabin Pressure Controller is inoperative, continue taxi only after the pilot flying has reviewed the associated sample guidance.</caution>
+        <para id="wom-p00006">The Standby Hydraulic indication is expected to read within the sample range of 91 to 102 units during descent. If the Autothrottle is inoperative, continue a turnaround only after the Captain has reviewed the associated sample guidance. The pilot flying will cross-check any change in the Engine Anti-Ice quantity display and advise the other pilot when operating at a sample station without ground power. The Oxygen Distribution switch position that differs from the expected state requires the pilot monitoring to verify the condition if a discrepancy is observed. If the Cargo Smoke Detection is inoperative, continue cruise only after the Captain has reviewed the associated sample guidance. If the Engine Anti-Ice is inoperative, continue cruise only after the relief pilot has reviewed the associated sample guidance.</para>
+        <table id="wom-p00007">
+          <row header="true">
+            <cell>Condition</cell>
+            <cell>Sample value</cell>
+            <cell>Remarks</cell>
+          </row>
+          <row>
+            <cell>Engine Anti-Ice indication</cell>
+            <cell>91 units</cell>
+            <cell>Monitor</cell>
+          </row>
+          <row>
+            <cell>Cockpit Voice Recorder status message</cell>
+            <cell>93 units</cell>
+            <cell>Refer to related topic</cell>
+          </row>
+          <row>
+            <cell>Autopilot Channel B quantity display</cell>
+            <cell>33 units</cell>
+            <cell>Monitor</cell>
+          </row>
+          <row>
+            <cell>Autopilot Channel B indication</cell>
+            <cell>10 units</cell>
+            <cell>Refer to related topic</cell>
+          </row>
+          <row>
+            <cell>Cockpit Voice Recorder status message</cell>
+            <cell>76 units</cell>
+            <cell>Normal</cell>
+          </row>
+        </table>
+      </topic>
+      <topic id="wom-t0002" number="01.10.2">
+        <title>Documentation Topic 2</title>
+        <para id="wom-p00008">The Fire Detection Loop status message is expected to read within the sample range of 49 to 60 units during a diversion. Both pilots will verify any change in the Speedbrake Handle quantity display and advise the other pilot unless directed otherwise by the Sample Operations Center. The Oxygen Distribution quantity display that differs from the expected state requires the pilot flying to verify the condition unless directed otherwise by the Sample Operations Center.</para>
+        <para id="wom-p00009">During a diversion, the First Officer should brief the Primary Electrical Bus quantity display before the next phase of flight. During landing, the relief pilot should confirm the Thrust Reverser selector position if a discrepancy is observed. If the Oxygen Distribution is inoperative, continue cruise only after the pilot flying has reviewed the associated sample guidance. The Autopilot Channel B status message that differs from the expected state requires the First Officer to select the condition when conditions permit. The Window Heat selector position that differs from the expected state requires the First Officer to brief the condition when conditions permit. During taxi, both pilots should monitor the Cabin Pressure Controller indication when operating at a sample station without ground power.</para>
+        <table id="wom-p00010">
+          <row header="true">
+            <cell>Condition</cell>
+            <cell>Sample value</cell>
+            <cell>Remarks</cell>
+          </row>
+          <row>
+            <cell>Hydraulic System B advisory</cell>
+            <cell>42 units</cell>
+            <cell>Monitor</cell>
+          </row>
+          <row>
+            <cell>Weather Radar selector position</cell>
+            <cell>98 units</cell>
+            <cell>Monitor</cell>
+          </row>
+          <row>
+            <cell>Wing Anti-Ice selector position</cell>
+            <cell>34 units</cell>
+            <cell>Refer to related topic</cell>
+          </row>
+          <row>
+            <cell>Primary Electrical Bus switch position</cell>
+            <cell>18 units</cell>
+            <cell>Normal</cell>
+          </row>
+          <row>
+            <cell>Cargo Smoke Detection advisory</cell>
+            <cell>63 units</cell>
+            <cell>Advisory only</cell>
+          </row>
+        </table>
+        <caution id="wom-p00011">If the Speedbrake Handle is inoperative, continue cruise only after both pilots has reviewed the associated sample guidance.</caution>
+        <caution id="wom-p00012">Values in this manual are invented and must not be used for any operational purpose.</caution>
+        <table id="wom-p00013">
+          <row header="true">
+            <cell>Condition</cell>
+            <cell>Sample value</cell>
+            <cell>Remarks</cell>
+          </row>
+          <row>
+            <cell>Bleed Air Supply selector position</cell>
+            <cell>89 units</cell>
+            <cell>Refer to related topic</cell>
+          </row>
+          <row>
+            <cell>Standby Hydraulic status message</cell>
+            <cell>62 units</cell>
+            <cell>Advisory only</cell>
+          </row>
+          <row>
+            <cell>Brake Temperature Monitor indication</cell>
+            <cell>25 units</cell>
+            <cell>Monitor</cell>
+          </row>
+          <row>
+            <cell>Speedbrake Handle indication</cell>
+            <cell>20 units</cell>
+            <cell>Monitor</cell>
+          </row>
+          <row>
+            <cell>Autothrottle advisory</cell>
+            <cell>49 units</cell>
+            <cell>Advisory only</cell>
+          </row>
+          <row>
+            <cell>Landing Gear Indication advisory</cell>
+            <cell>29 units</cell>
+            <cell>Refer to related topic</cell>
+          </row>
+          <row>
+            <cell>Cabin Pressure Controller indication</cell>
+            <cell>53 units</cell>
+            <cell>Normal</cell>
+          </row>
+        </table>
+        <caution id="wom-p00014">The pilot flying will brief any change in the Autopilot Channel A indication and advise the other pilot when conditions permit.</caution>
+        <caution id="wom-p00015">During cruise, the relief pilot should announce the Brake Temperature Monitor quantity display when operating at a sample station without ground power. The Probe Heat advisory that differs from the expected state requires both pilots to verify the condition unless directed otherwise by the Sample Operations Center.</caution>
+      </topic>
+      </section>
+    </chapter>
+  </manual>

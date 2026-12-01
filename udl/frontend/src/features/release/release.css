@@ -1,0 +1,36 @@
+/* WS4 release screens. Shell tokens only, so both themes follow. */
+.rl-status { padding: 0 18px; }
+.rl-status:not(:empty) { padding: 12px 18px 0; }
+.rl-status:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rl-why { margin-top: 4px; max-width: 30ch; font-size: 13px; color: var(--muted); }
+.rl-action { display: grid; justify-items: end; gap: 4px; }
+.rl-action .rl-why { text-align: right; }
+.rl-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.rl-date { max-width: 240px; }
+.rl-stack { display: grid; gap: 10px; }
+.rl-form, .rl-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; align-items: start; }
+.rl-form-submit { display: flex; align-items: flex-end; min-height: 100%; padding-top: 26px; }
+.rl-card { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.rl-facts { margin: 0; display: grid; gap: 6px; }
+.rl-facts div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; }
+.rl-facts dt { color: var(--muted); }
+.rl-facts dd { margin: 0; }
+/* Pass and Fail are words; the heavier border on Fail is a second cue, never the only one. */
+/* .state.… outranks the shell's .state, which loads after this file. */
+.state.rl-pass { background: var(--ok-bg); color: var(--ok-ink); }
+.state.rl-fail { border: 2px solid var(--error-ink); background: var(--del-bg); color: var(--error-ink); font-weight: 700; }
+.rl-events { margin: 0; display: grid; gap: 8px; }
+.panel-body.rl-events { padding-left: 38px; } /* the list markers sit in the left padding */
+.rl-count { color: var(--muted); }
+.rl-hint { padding-bottom: 0; }
+.rl-pager { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); }
+.rl-nowrap { white-space: nowrap; }
+.rl-picker { display: grid; gap: 6px; }
+.rl-picker .hint { color: var(--muted); font-size: 13px; }
+.rl-picker-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; max-height: 280px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; }
+.rl-check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 12px; cursor: pointer; }
+.rl-check input { width: 18px; height: 18px; margin: 2px 0 0; }
+.rl-picker-list li + li { border-top: 1px solid var(--line); }
+.rl-packages { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rl-path { overflow-wrap: anywhere; }
+.rl-facts dd.rl-folder { display: grid; gap: 8px; justify-items: start; }

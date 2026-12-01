@@ -1,0 +1,20 @@
+/* WS1 Upload page. Shell tokens only, so both themes follow. */
+/* minmax(0, 1fr) and overflow-wrap: neither the file input's own width nor a long file name may widen the page at 320 px */
+.ig-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; }
+.ig-drop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; border: 2px dashed var(--field-line); border-radius: var(--radius); background: var(--surface-2); }
+.ig-drop label { font-weight: 600; }
+.ig-drop-active { border-style: solid; border-color: var(--focus); }
+.ig-drop input[type="file"] { max-width: 100%; }
+.ig-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ig-files li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.ig-file-name { overflow-wrap: anywhere; font-weight: 500; }
+.ig-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ig-status:empty { position: absolute; } /* out of the layout, still in the accessibility tree for its first message */
+.ig-results { border-top: 1px solid var(--line); }
+.ig-results-heading:focus { outline: 2px solid var(--focus); outline-offset: -2px; }
+.ig-messages { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.ig-tag { display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-ink); font-size: 12px; font-weight: 600; }
+.ig-details { margin: 0 18px 18px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+.ig-details-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; align-items: start; }
+.ig-details-form .ig-problems, .ig-details-form .ig-actions { grid-column: 1 / -1; }
+.ig-required { font-weight: 400; color: var(--muted); }

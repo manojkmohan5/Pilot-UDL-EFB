@@ -1,0 +1,94 @@
+/* WS3 compare and review. Uses the shell's tokens only, so both themes follow. */
+.rv-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; }
+.rv-pickers .field { min-width: 0; }
+.rv-pickers select { width: 100%; min-width: 0; }
+.rv-summary { display: grid; gap: 8px; }
+.rv-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rv-kinds { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.rv-rows-head { flex-wrap: wrap; align-items: flex-end; }
+.rv-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.rv-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+/* The pressed toggle inverts to the ink colour: at least 14:1 against the panel in both themes. */
+.rv-toggle .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.rv-search { min-width: 240px; }
+.rv-link { background: none; border: 0; padding: 0; color: var(--royal-ink); font: inherit; font-weight: 500; text-align: left; text-decoration: underline; cursor: pointer; }
+.rv-link[aria-current="true"] { text-decoration-thickness: 3px; }
+tr.rv-selected th, tr.rv-selected td { background: var(--surface-3); }
+.rv-topic-body { display: grid; gap: 14px; }
+.rv-topic-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.rv-topic h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.rv-blocks { display: grid; gap: 10px; }
+.rv-block { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: grid; gap: 8px; }
+.rv-block-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.rv-block-kind { font-weight: 600; }
+.rv-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.rv-side-label { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.rv-text { white-space: pre-wrap; }
+.rv-list { margin: 0; padding-left: 20px; }
+.rv-table th, .rv-table td { padding: 6px 10px; }
+.rv-mel { margin: 0; display: grid; gap: 4px; }
+.rv-mel div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; }
+.rv-mel dt { color: var(--muted); }
+.rv-mel dd { margin: 0; }
+.rv-empty { font-style: italic; }
+/* Changes carry a line as well as a colour (WCAG 1.4.1). Scoped to the topic panel and specific
+   enough to win over the shell's `ins { text-decoration: none }` in any load order. */
+.rv-topic del, .rv-topic ins { padding: 0 1px; border-radius: 2px; }
+.rv-topic del { text-decoration: line-through; }
+.rv-topic ins { text-decoration: underline; }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.rv-action { display: grid; gap: 4px; max-width: 260px; }
+.rv-why { font-size: 13px; color: var(--muted); }
+.rv-head-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); }
+.rv-comments { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.rv-comment { display: grid; gap: 2px; }
+.rv-comment-meta { font-size: 13px; color: var(--muted); }
+.rv-comment-body { white-space: pre-wrap; }
+.dialog .field textarea, .rv-comment-form .field textarea { min-height: 96px; resize: vertical; }
+@media (max-width: 860px) {
+  .rv-sides { grid-template-columns: minmax(0, 1fr); }
+}
+.rv-comment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rv-comment-form { display: grid; gap: 8px; }
+.rv-status:empty { padding: 0; } /* stays in the accessibility tree, so its first message is announced */
+.rv-status:focus { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* Big comparisons: counts on the filters, review progress, the chapter list and paging. */
+.cnt { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--royal-tint); color: var(--royal-ink); font: 600 12px/1.6 var(--mono); }
+.rv-toggle .btn[aria-pressed="true"] .cnt { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.rv-renum { font-size: 14px; padding-bottom: 10px; }
+.rv-review-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.rv-progress { width: 170px; height: 10px; accent-color: var(--royal); }
+.rv-keys { font-size: 13px; }
+.rv-layout { display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); align-items: start; }
+.rv-layout > .rv-rows-wrap:only-child { grid-column: 1 / -1; }
+.rv-chapters { border-right: 1px solid var(--line); padding: 14px 10px; position: sticky; top: 72px; max-height: calc(100dvh - 96px); overflow-y: auto; }
+.rv-chapters-title { margin: 0 8px 8px; font: 600 11.5px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.rv-chapters ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rv-chapters button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; font-size: 13.5px; line-height: 1.3; text-align: left; cursor: pointer; }
+.rv-chapters button:hover { background: var(--surface-2); }
+.rv-rows-wrap { min-width: 0; }
+.rv-group th { background: var(--surface-2); font: 700 14px/1.3 var(--font-display); text-align: left; padding: 10px 12px; scroll-margin-top: 80px; }
+.rv-group th:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.rv-tick input { width: 18px; height: 18px; }
+.rv-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); }
+.rv-note { margin: 0; }
+@media (max-width: 980px) {
+  .rv-layout { grid-template-columns: minmax(0, 1fr); }
+  .rv-chapters { position: static; border-right: 0; border-bottom: 1px solid var(--line); max-height: none; }
+}
+
+/* Moved content: whether the text changed, how compare works, and possible hidden moves. */
+.rv-textstate { font-size: 12.5px; margin-top: 6px; }
+.rv-howto summary { cursor: pointer; padding: 16px 18px; font: 700 18px/1.2 var(--font-display); }
+.rv-howto ol { margin: 0 18px 18px; padding-left: 22px; display: grid; gap: 6px; max-width: 80ch; }
+.rv-pairs { list-style: none; margin: 0; display: grid; gap: 14px; }
+.rv-pair { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.rv-pair p { margin: 0; }
+.rv-pair-sides, .rv-pair-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.rv-pair-col { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.rv-maybe { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-ink); }
+@media (max-width: 860px) {
+  .rv-pair-sides, .rv-pair-cols { grid-template-columns: minmax(0, 1fr); }
+}
+.rv-topic-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

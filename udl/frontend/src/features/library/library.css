@@ -1,0 +1,83 @@
+/* WS2 screens. Tokens and shared components come from app/styles.css. */
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.filters .field, .filters-inline .field { min-width: 0; }
+.filters .field input, .filters .field select, .organize-form .field input:not([type="checkbox"]):not([type="radio"]), .organize-form .field select { width: 100%; }
+.filters-inline { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.empty { padding: 22px 18px; color: var(--muted); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } /* a wide child scrolls, the page does not */
+.check { display: flex; align-items: center; gap: 8px; }
+.check input, .field .check input { width: 18px; height: 18px; min-height: 0; padding: 0; } /* not sized like a text field */
+
+/* Revisions as a tab strip: the current one is royal, with a bar on top that slides between tabs (DocumentPage.tsx). */
+.revisions { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.revisions a { position: relative; display: grid; gap: 2px; padding: 12px 20px; color: var(--ink); text-decoration: none; font: 600 15px var(--font-display); }
+.revisions a:hover { background: var(--surface-2); }
+.revisions a[aria-current="true"] { color: var(--royal-ink); font-weight: 700; }
+.revisions .muted { font: 400 12.5px var(--font); }
+.tab-rule { position: absolute; inset: 0 0 auto; border-top: 3px solid var(--royal-ink); } /* a border, so forced-colors mode keeps it */
+/* The revision's facts on a flat grey card, each with an icon. dl.details.panel-body outranks .panel-head + .panel-body. */
+dl.details.panel-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; margin: 0 18px 18px; padding: 20px 22px; border-radius: 2px; background: var(--surface-2); }
+.details div { position: relative; padding-left: 32px; }
+.details dt { font: 700 14.5px var(--font-display); }
+.details dt svg { position: absolute; left: 0; top: 0; }
+.details dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.reader-layout { display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.tree { max-height: 80dvh; overflow-y: auto; padding: 8px; }
+.tree ul { list-style: none; margin: 0; padding: 0 0 0 14px; }
+.tree > ul { padding-left: 0; }
+.tree button, .tree a { display: block; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+.tree button { font-weight: 600; }
+.tree button:hover, .tree a:hover { background: var(--surface-2); }
+.tree a[aria-current="true"] { background: var(--royal-tint); color: var(--royal-ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--royal); }
+.reader { padding: 18px 22px 22px; min-width: 0; }
+.reader-head { display: grid; gap: 8px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.reader-block { position: relative; margin: 0 0 12px; border-radius: 6px; }
+.reader-block p, .reader-block ul, .reader-block dl { margin: 0; max-width: 78ch; }
+.reader-block.focused, tr.focused { outline: 3px solid var(--focus); outline-offset: 4px; }
+.block-id { display: block; font-size: 12px; margin-bottom: 2px; }
+.callout { border: 1px solid var(--line-strong); border-left-width: 4px; border-radius: 6px; padding: 10px 14px; background: var(--surface-2); }
+.reader-table { width: auto; min-width: min(100%, 420px); border: 1px solid var(--line); }
+.mel { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; }
+.mel dt { color: var(--muted); }
+.mel dd { margin: 0; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pager a { text-decoration: none; }
+.outline { list-style: none; margin: 0; padding: 0; }
+.outline li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 18px; border-top: 1px solid var(--line); }
+
+.result-group { margin-top: 16px; }
+.results { list-style: none; margin: 0; padding: 0; }
+.results li { display: grid; gap: 6px; padding: 14px 18px; border-top: 1px solid var(--line); }
+.results .snippet { margin: 0; max-width: 90ch; }
+/* Underlined as well as tinted: in a heading the bold weight is not a difference (WCAG 1.4.1). */
+mark { background: var(--warn-bg); color: var(--warn-ink); padding: 0 2px; border-radius: 3px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+fieldset.plain { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.plain legend { padding: 0; font: 700 14px var(--font-display); margin-bottom: 6px; }
+.organize-form { display: grid; gap: 16px; max-width: 640px; }
+.chip button { margin-left: 6px; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0 2px; border-radius: 4px; font-weight: 600; }
+.ok { color: var(--ok-ink); font-weight: 500; }
+.organize-table .btn[aria-current="true"] { border: 2px solid var(--ink); font-weight: 600; }
+
+@media (max-width: 860px) {
+  .reader-layout { grid-template-columns: minmax(0, 1fr); }
+  .tree { max-height: 40dvh; }
+}
+
+/* An SSI manual's text carries a faint watermark: the reader's name, user ID and the time, as on its
+   PDF, so a picture of the screen can be traced. It never takes pointer events or screen-reader focus. */
+.reader-ssi { position: relative; overflow: hidden; }
+.ssi-watermark { position: absolute; inset: -60px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 80px 64px; padding: 80px 32px; transform: rotate(-22deg); pointer-events: none; user-select: none; z-index: 1; }
+.ssi-watermark span { font: 600 15px/1 var(--mono); color: var(--royal-ink); opacity: 0.09; white-space: nowrap; }
+.reader-ssi > :not(.ssi-watermark) { position: relative; }
+@media print { .ssi-watermark span { opacity: 0.2; } }
+
+/* Compliance tags (filterable compliance): words after a label, never colour alone */
+.compliance-tags { margin: 6px 0 0; font-size: 13px; }
+.chip-compliance { font-family: var(--font-mono, monospace); }
+.compliance-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; }
+.compliance-filter .field { min-width: 220px; }
+.compliance-filter p { margin: 0; }
+.tree-heading { display: block; padding: 6px 8px; font-weight: 600; }
