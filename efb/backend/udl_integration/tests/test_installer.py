@@ -1,13 +1,15 @@
+import os
 from datetime import date, datetime, timezone as dt_timezone
 from unittest.mock import patch
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APITestCase
 
 from documents import pdf_rendition, revision_status, search
 from documents.models import ContentAnchor, Document, DocumentNode, DocumentVersion
+from udl_integration import installer
 from udl_integration.installer import Expected, InstallError, install_bytes, read_installed_json
 from udl_integration.models import ReleasedPackage
 from udl_integration.tests.factory import DOC, KEY, TempStoreMixin, build_zip, pdf_only_files, xml_files, xml_package
@@ -230,10 +232,33 @@ class FileImportCommandTests(TempStoreMixin, TestCase):
         outbox = self.store / "outbox"
         outbox.mkdir()
         (outbox / "FM-T1_2026-07-15.package.zip").write_bytes(xml_package(1, "2026-07-15"))
-        call_command("udl_import", str(outbox), stdout=open("/dev/null", "w"))
+        call_command("udl_import", str(outbox), stdout=open(os.devnull, "w"))
         record = ReleasedPackage.objects.get()
         self.assertEqual((record.source, record.status, record.revision_id), ("file", "installed", None))
         (outbox / "broken.package.zip").write_bytes(b"garbage")
         with self.assertRaisesMessage(CommandError, "1 package(s) were not installed"):
-            call_command("udl_import", str(outbox), stdout=open("/dev/null", "w"), stderr=open("/dev/null", "w"))
+            call_command("udl_import", str(outbox), stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
         self.assertEqual(DocumentVersion.objects.count(), 1)
+
+class WindowsRenameTests(SimpleTestCase):
+    """A package folder is renamed into place; on Windows a scanner can hold a new file for a moment."""
+
+    def test_a_briefly_locked_rename_is_tried_again(self):
+        outcomes = [PermissionError("[WinError 5] Access is denied"), PermissionError("locked"), "moved"]
+
+        def rename():
+            outcome = outcomes.pop(0)
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+
+        with patch("udl_integration.installer.time.sleep") as slept:
+            self.assertEqual(installer._move(rename), "moved")
+        self.assertEqual(slept.call_count, 2)
+
+    def test_a_lasting_lock_still_fails(self):
+        def rename():
+            raise PermissionError("locked")
+
+        with patch("udl_integration.installer.time.sleep"), self.assertRaises(PermissionError):
+            installer._move(rename, attempts=3)

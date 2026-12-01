@@ -20,6 +20,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import time
 import uuid
 
 from django.conf import settings
@@ -34,6 +35,19 @@ from udl_integration.models import ReleasedPackage
 from udl_integration.package import PackageError, ReleasePackage, compliance_and_ssi, open_package
 
 STORE_KEY = "udl"
+
+
+def _move(rename, attempts: int = 10, wait: float = 0.3):
+    """Run ``rename`` (a rename into place). On Windows a virus scanner or the search indexer can
+    hold a file that was just written for a moment, and the rename fails with PermissionError;
+    wait and try again (about 3 seconds in all) before giving up."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return rename()
+        except PermissionError:
+            if attempt == attempts:
+                raise
+            time.sleep(wait)
 
 
 class InstallError(Exception):
@@ -209,10 +223,10 @@ def install_package(
             final_dir.parent.mkdir(parents=True, exist_ok=True)
             if final_dir.exists():
                 shutil.rmtree(final_dir)
-            staging.rename(final_dir)
+            _move(lambda: staging.rename(final_dir))
             if staged_pdf is not None:
                 moved_pdf = pdf_root() / pdf_name
-                staged_pdf.replace(moved_pdf)
+                _move(lambda: staged_pdf.replace(moved_pdf))
                 staged_pdf = None
     except InstallError:
         _cleanup(staging, staged_pdf, final_dir if final_dir.exists() and not _committed(package) else None, moved_pdf)
@@ -258,7 +272,7 @@ def _install_markings_only(package, existing, prior, revision_id, source, root, 
     final_dir.parent.mkdir(parents=True, exist_ok=True)
     if final_dir.exists():
         shutil.rmtree(final_dir)
-    staging.rename(final_dir)
+    _move(lambda: staging.rename(final_dir))
     old_folder = prior.get("files")
     if old_folder and old_folder != udl["files"]:
         old_path = (PROJECT_ROOT / old_folder).resolve()

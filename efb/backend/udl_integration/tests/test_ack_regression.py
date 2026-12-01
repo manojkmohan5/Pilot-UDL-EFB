@@ -1,5 +1,6 @@
 """Regression: a permanent ack refusal (404) is parked; retryable failures are retried."""
 
+import os
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -14,7 +15,7 @@ class AckRefusalTests(TempStoreMixin, TestCase):
     def import_file(self, revision_id):
         path = self.store / "pickup.package.zip"
         path.write_bytes(xml_package(1, "2026-07-15"))
-        call_command("udl_import", "--revision-id", str(revision_id), str(path), stdout=open("/dev/null", "w"))
+        call_command("udl_import", "--revision-id", str(revision_id), str(path), stdout=open(os.devnull, "w"))
 
     def test_not_released_is_not_retried_until_listed(self):
         self.import_file(77)

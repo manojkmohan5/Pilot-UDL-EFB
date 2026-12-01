@@ -1,3 +1,4 @@
+import os
 from unittest.mock import patch
 
 from django.core.management import call_command
@@ -235,7 +236,7 @@ class DeliveryTests(TempStoreMixin, TestCase):
         outbox = self.store / "outbox"
         outbox.mkdir()
         (outbox / "FM-T1_2026-07-15.package.zip").write_bytes(data)
-        call_command("udl_import", str(outbox), stdout=open("/dev/null", "w"))
+        call_command("udl_import", str(outbox), stdout=open(os.devnull, "w"))
         portal = FakePortal()
         portal.offer(11, 1, data)
         report = sync.run_cycle(portal)
@@ -247,7 +248,7 @@ class DeliveryTests(TempStoreMixin, TestCase):
         portal = FakePortal()
         data = xml_package(1, "2026-07-15")
         portal.offer(11, 1, data, delivered="2026-11-24T20:16:02Z")
-        call_command("udl_import", "--revision-id", "11", self._write(data), stdout=open("/dev/null", "w"))
+        call_command("udl_import", "--revision-id", "11", self._write(data), stdout=open(os.devnull, "w"))
         sync.run_cycle(portal)
         self.assertEqual(portal.count("ack"), 0)  # pickup already recorded the delivery
         self.assertIsNotNone(ReleasedPackage.objects.get().acknowledged_at)
@@ -367,7 +368,7 @@ class AcknowledgmentNotReleasedTests(TempStoreMixin, TestCase):
         data = xml_package(1, "2026-07-15")
         path = self.store / "wrong-id.package.zip"
         path.write_bytes(data)
-        call_command("udl_import", "--revision-id", "77", str(path), stdout=open("/dev/null", "w"))
+        call_command("udl_import", "--revision-id", "77", str(path), stdout=open(os.devnull, "w"))
         portal = FakePortal()  # 77 is not in its packages list
         sync.run_cycle(portal)
         self.assertEqual(portal.count("ack"), 1)
