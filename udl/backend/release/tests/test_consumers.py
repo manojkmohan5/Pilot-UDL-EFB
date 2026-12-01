@@ -77,7 +77,9 @@ def test_consumers_are_listed_for_approvers_and_administrators(client_as, efb):
     assert refused.json()["detail"] == "Only approvers and administrators can see EFB consumers and simulate a pull."
     body = client_as("sam.okafor").get("/api/release/consumers/").json()
     assert [c["name"] for c in body["consumers"]] == ["Pilot EFB test"]
-    assert set(body["consumers"][0]) == {"id", "name", "is_active", "created_at", "created_by", "last_used_at", "deliveries", "packages"}
+    assert set(body["consumers"][0]) == {
+        "id", "name", "is_active", "created_at", "created_by", "last_used_at", "fingerprint", "handoff", "deliveries", "packages",
+    }
     assert body["manage"] == {"ok": False, "why": "Only administrators can add EFB consumers, release packages to them or deactivate them."}
     assert client_as("priya.nair").get("/api/release/consumers/").json()["manage"]["ok"] is True
 

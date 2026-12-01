@@ -8,7 +8,7 @@ import type { Consumer, Distribution, Events, Release } from "./types";
 
 const demo: Consumer = {
   id: 7, name: "Pilot EFB demo", is_active: true, created_at: "2026-10-10T15:00:00Z", created_by: "Priya Nair",
-  last_used_at: null, deliveries: 1,
+  last_used_at: null, fingerprint: "3F9A 12C0", handoff: null, deliveries: 1,
   packages: [{ revision: 12, doc_id: "FM-S100", label: "Rev 3", released_at: "2026-10-12T10:00:00Z", delivered_at: "2026-10-15T12:00:00Z", download: "automatic" }],
 };
 
@@ -55,23 +55,30 @@ function stub(
   consumersStatus = 200,
   hold = false,
   {
-    consumer = demo, add, release, pull, distribution = matrix,
-  }: { consumer?: Consumer; add?: () => Response; release?: () => Response; pull?: () => Response; distribution?: Distribution } = {},
+    consumer = demo, add, release, pull, distribution = matrix, handoffAvailable, listed,
+  }: {
+    consumer?: Consumer; add?: () => Response; release?: () => Response; pull?: () => Response; distribution?: Distribution;
+    /** The server is paired with a Pilot EFB. */
+    handoffAvailable?: boolean;
+    /** The consumers GET answers these instead of [consumer]. */
+    listed?: () => Consumer[];
+  } = {},
 ) {
   return stubApi((call) => {
     if (call.url.startsWith("/api/release/consumers/") && call.method === "GET") {
       return consumersStatus === 200
-        ? json({ consumers: [consumer], manage })
+        ? json({ consumers: listed ? listed() : [consumer], manage, handoff_available: handoffAvailable })
         : json({ detail: "Only approvers and administrators can see EFB consumers and simulate a pull." }, consumersStatus);
     }
     if (call.url === "/api/release/consumers/" && call.method === "POST") {
       if (hold) return new Promise<Response>(() => {}); // never answers
       if (add) return add();
-      const { name, revisions } = call.body as { name: string; revisions: number[] };
+      const { name, revisions, send_to_efb } = call.body as { name: string; revisions: number[]; send_to_efb?: boolean };
       const packages = releases
         .filter((r) => revisions.includes(r.id))
         .map((r) => ({ revision: r.id, doc_id: r.doc_id, label: r.label, released_at: "2026-10-15T12:00:00Z", delivered_at: null }));
-      return json({ ...demo, id: 9, name, deliveries: 0, packages, token: "tok-123" }, 201);
+      const handoff = send_to_efb ? { state: "waiting", at: "2026-10-15T12:00:00Z" } : null;
+      return json({ ...demo, id: 9, name, deliveries: 0, packages, handoff, token: "tok-123" }, 201);
     }
     if (call.url === "/api/release/consumers/7/release/") {
       if (release) return release();
@@ -102,13 +109,61 @@ describe("DistributionPage", () => {
     expect(token).toHaveProperty("value", "tok-123");
     expect(within(dialog).getByText("Copy it now. It is not shown again.")).toBeTruthy();
     expect(document.activeElement).toBe(token);
-    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Ops tablet", revisions: [] });
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Ops tablet", revisions: [] }); // not paired: nothing to send
     expect(within(dialog).getByText(/No package is released to it yet/)).toBeTruthy();
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));
     fireEvent.click(screen.getByRole("button", { name: "New consumer" }));
     expect(screen.queryByLabelText("Token")).toBeNull(); // not shown again
     expect(screen.getByLabelText("Name")).toHaveProperty("value", "");
+    expect(screen.queryByLabelText("Send this key to Pilot EFB")).toBeNull();
+  });
+
+  it("sends a new key to Pilot EFB and says when Pilot EFB has collected it", { timeout: 10_000 }, async () => {
+    let collected = false;
+    const added: Consumer = { ...demo, id: 9, name: "Pilot EFB", deliveries: 0, packages: [], fingerprint: "77AB 01CD", handoff: null };
+    const calls = stub({ ok: true, why: "" }, 200, false, {
+      handoffAvailable: true,
+      listed: () => [demo, { ...added, handoff: { state: collected ? "collected" : "waiting", at: "2026-10-15T12:00:05Z" } }],
+    });
+    renderAt("/distribution", <DistributionPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "New consumer" }));
+    const dialog = screen.getByRole("dialog", { name: "New EFB consumer" });
+    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "Pilot EFB" } });
+    const send = within(dialog).getByLabelText("Send this key to Pilot EFB");
+    expect(send).toHaveProperty("checked", true); // on by default once the server is paired
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Select all 3" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add consumer" }));
+
+    await within(dialog).findByLabelText("Token");
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Pilot EFB", revisions: [12, 11, 20], send_to_efb: true });
+    expect(within(dialog).getByText(/Pilot EFB collects the key by itself/)).toBeTruthy();
+    expect(within(dialog).queryByText(/open EFB pickup/)).toBeNull();
+    expect(within(dialog).getByText("3F9A 12C0")).toBeTruthy(); // the key's fingerprint, never more of it
+    expect(within(dialog).getByText("Sent to Pilot EFB. Waiting for Pilot EFB to collect the key…")).toBeTruthy();
+
+    collected = true; // Pilot EFB's back end collects it; the dialog asks again every 2 seconds
+    expect(await within(dialog).findByText(/^Pilot EFB collected the key at Oct 15, 2026/, {}, { timeout: 4000 })).toBeTruthy();
+  });
+
+  it("selects every package at once, and clears them again", async () => {
+    stub({ ok: true, why: "" });
+    renderAt("/distribution", <DistributionPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "New consumer" }));
+    const dialog = screen.getByRole("dialog", { name: "New EFB consumer" });
+    const picker = within(dialog).getByRole("group", { name: "Packages to release" });
+    fireEvent.click(await within(picker).findByRole("button", { name: "Select all 3" }));
+    expect(within(picker).getAllByRole("checkbox").every((box) => (box as HTMLInputElement).checked)).toBe(true);
+    fireEvent.click(within(picker).getByRole("button", { name: "Clear all" }));
+    expect(within(picker).getAllByRole("checkbox").some((box) => (box as HTMLInputElement).checked)).toBe(false);
+  });
+
+  it("shows each consumer's key fingerprint and whether Pilot EFB collected its key", async () => {
+    stub({ ok: true, why: "" }, 200, false, { consumer: { ...demo, handoff: { state: "collected", at: "2026-10-15T12:00:05Z" } } });
+    renderAt("/distribution", <DistributionPage />);
+    const row = (await screen.findByRole("rowheader", { name: "Pilot EFB demo" })).closest("tr")!;
+    expect(within(row).getByText("3F9A 12C0")).toBeTruthy();
+    expect(within(row).getByText(/^Collected by Pilot EFB Oct 15, 2026/)).toBeTruthy();
   });
 
   it("releases the chosen packages to a new consumer", async () => {

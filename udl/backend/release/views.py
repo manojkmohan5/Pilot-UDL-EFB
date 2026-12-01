@@ -25,6 +25,7 @@ from core.audit import Action, record
 from core.models import ApiToken, AuditEvent, Document, Revision
 from core.serializers import RevisionSerializer
 
+from . import handoff
 from .format import day_param
 from .models import Allocation, Delivery, deliver, release_to
 from .package import outbox_file, outbox_folder, save_to_outbox
@@ -243,6 +244,9 @@ def _consumer_fields(token: ApiToken) -> dict:
         "created_at": token.created_at,
         "created_by": token.created_by.display_name if token.created_by else None,
         "last_used_at": token.last_used_at,
+        # Never the key: its fingerprint, which Pilot EFB shows too, and whether it was sent to Pilot EFB.
+        "fingerprint": handoff.fingerprint(token.token_hash),
+        "handoff": handoff.state(token.pk),
     }
 
 
@@ -320,6 +324,8 @@ class ConsumerSerializer(serializers.Serializer):
         },
     )
     revisions = PackageIds(required=False, default=list)
+    # Hold the new key for the Pilot EFB that runs with this server to collect (release/handoff.py).
+    send_to_efb = serializers.BooleanField(default=False)
 
 
 class ReleaseSerializer(serializers.Serializer):
@@ -347,6 +353,8 @@ class ConsumersView(APIView):
                 for t in tokens
             ],
             "manage": _decision(permissions.can_manage_consumers(request.user)),
+            # Whether this server is paired with a Pilot EFB, so a new key can be sent to it (`send_to_efb`).
+            "handoff_available": handoff.available(),
         })
 
     @extend_schema(
@@ -354,7 +362,9 @@ class ConsumersView(APIView):
         description=(
             "Administrators. Issues an efb token; the response carries it once (`token`) and it is never shown again. "
             "`revisions` (optional) are the released revisions to release to it at once; it picks up only what is released "
-            "to it. Audited: the token, and each package released."
+            "to it. `send_to_efb` true also holds the token, in this server's memory only, for the Pilot EFB paired with this "
+            "server to collect (POST /api/public/handoff/); 400 when this server is not paired. Audited: the token, each "
+            "package released, and the key sent."
         ),
         request=ConsumerSerializer,
         responses={201: OpenApiTypes.OBJECT},
@@ -366,6 +376,11 @@ class ConsumersView(APIView):
         body = ConsumerSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         name = body.validated_data["name"]
+        send = body.validated_data["send_to_efb"]
+        if send and not handoff.available():
+            raise ValidationError({"send_to_efb": [
+                "This server was not started with a Pilot EFB to send keys to. Untick Send this key to Pilot EFB and copy the key instead."
+            ]})
         revisions = _released_revisions(body.validated_data["revisions"])
         with transaction.atomic():
             if ApiToken.objects.filter(kind=EFB, is_active=True, name__iexact=name).exists():
@@ -373,6 +388,8 @@ class ConsumersView(APIView):
             token, plain = ApiToken.issue(name, EFB, created_by=request.user)
             record(Action.TOKEN_ISSUED, actor=request.user, detail=f"EFB consumer {name}")
             release_to(token, revisions, request.user)
+        if send:  # after the commit, so the key works by the time Pilot EFB collects it
+            handoff.offer(token, plain, request.user)
         response = Response({**_consumer(token), "token": plain}, status=status.HTTP_201_CREATED)
         response["Cache-Control"] = "no-store"  # the token is shown once and kept by no cache
         return response
@@ -394,6 +411,7 @@ class DeactivateView(APIView):
                 token.is_active = False
                 token.save(update_fields=["is_active"])
                 record(Action.TOKEN_DEACTIVATED, actor=request.user, detail=f"EFB consumer {token.name}")
+        handoff.forget(token)  # a deactivated key is never handed over
         return Response(_consumer(token))
 
 

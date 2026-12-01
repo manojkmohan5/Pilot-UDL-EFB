@@ -68,6 +68,10 @@ export interface Consumer {
   created_at: string;
   created_by: string | null;
   last_used_at: string | null;
+  /** The first 8 hex digits of its key's SHA-256 ("3F9A 12C0"), never the key. Pilot EFB shows the same. */
+  fingerprint: string;
+  /** Its key was sent to the Pilot EFB paired with this server: still waiting there, or collected. */
+  handoff: { state: "waiting" | "collected"; at: string } | null;
   deliveries: number;
   packages: ConsumerPackage[];
 }
@@ -76,6 +80,8 @@ export interface Consumer {
 export interface Consumers {
   consumers: Consumer[];
   manage: Decision;
+  /** This server is paired with a Pilot EFB, so a new consumer's key can be sent to it. */
+  handoff_available?: boolean;
 }
 
 /** POST /api/release/consumers/: the token is in this response only. */

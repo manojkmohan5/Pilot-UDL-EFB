@@ -31,6 +31,8 @@
 .rl-check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 12px; cursor: pointer; }
 .rl-check input { width: 18px; height: 18px; margin: 2px 0 0; }
 .rl-picker-list li + li { border-top: 1px solid var(--line); }
+.rl-picker-actions { display: flex; justify-content: flex-end; }
+.rl-check.rl-send { padding: 8px 0 0; font-weight: 600; }
 .rl-packages { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .rl-path { overflow-wrap: anywhere; }
 .rl-facts dd.rl-folder { display: grid; gap: 8px; justify-items: start; }

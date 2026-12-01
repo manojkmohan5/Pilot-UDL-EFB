@@ -109,6 +109,11 @@ OUTBOX_ROOT = Path(os.environ.get("OUTBOX_ROOT") or MEDIA_ROOT / "outbox")
 DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024
 
+# The pairing secret this server shares with the Pilot EFB that runs with it (release/handoff.py). With it
+# set, an administrator who adds a pilot app can send its new key straight to that Pilot EFB, whose back
+# end collects it over the public API. Empty: off.
+EFB_HANDOFF_SECRET = os.environ.get("UDL_EFB_HANDOFF_SECRET", "")
+
 # The invitation code that unlocks the demo accounts on the sign-in page, once per device (core/demo.py).
 # Empty: no device gets demo access.
 DEMO_INVITE_CODE = os.environ.get("UDL_DEMO_INVITE_CODE", "")

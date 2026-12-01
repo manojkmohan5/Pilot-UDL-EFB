@@ -17,4 +17,5 @@ urlpatterns = [
     path("resolve/", public.ResolveView.as_view(), name="public-resolve"),
     path("ack/", public.AckView.as_view(), name="public-ack"),
     path("packages/", public.PackagesView.as_view(), name="public-packages"),
+    path("handoff/", public.HandoffView.as_view(), name="public-handoff"),
 ]

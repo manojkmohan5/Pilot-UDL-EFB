@@ -28,13 +28,14 @@ function usePackageOptions(have: number[] = []) {
   return { releases, options };
 }
 
-/** Checkboxes for `options`. `errorId` names the message about this choice, when there is one. */
+/** Checkboxes for `options`, with Select all. `errorId` names the message about this choice, when there is one. */
 function PackagePicker({
   releases,
   options,
   empty,
   chosen,
   onToggle,
+  onAll,
   locked,
   errorId,
 }: {
@@ -43,10 +44,13 @@ function PackagePicker({
   empty: string;
   chosen: number[];
   onToggle: (id: number) => void;
+  /** Replace the choice with these ids: every option, or none. */
+  onAll: (ids: number[]) => void;
   locked: boolean;
   errorId?: string;
 }) {
   const hint = useId();
+  const all = !!options?.length && options.every((rev) => chosen.includes(rev.id));
   return (
     <fieldset className="plain rl-picker" aria-describedby={errorId ? `${hint} ${errorId}` : hint}>
       <legend>Packages to release</legend>
@@ -58,6 +62,17 @@ function PackagePicker({
           !options?.length ? (
             <p className="muted">{empty}</p>
           ) : (
+            <>
+            <div className="rl-picker-actions">
+              <button
+                type="button"
+                className="btn btn-sm"
+                aria-disabled={locked || undefined}
+                onClick={() => !locked && onAll(all ? [] : options.map((rev) => rev.id))}
+              >
+                {all ? "Clear all" : `Select all ${options.length}`}
+              </button>
+            </div>
             <ul className="rl-picker-list">
               {options.map((rev) => (
                 <li key={rev.id}>
@@ -78,6 +93,7 @@ function PackagePicker({
                 </li>
               ))}
             </ul>
+            </>
           )
         }
       </Loaded>
@@ -85,7 +101,31 @@ function PackagePicker({
   );
 }
 
-const toggle = (list: number[], id: number) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+/** Whether Pilot EFB has collected a key sent to it. Asks every 2 seconds until it has. */
+function HandoffStatus({ consumer }: { consumer: NewConsumer }) {
+  const consumers = useQuery({
+    queryKey: releaseKeys.consumers,
+    queryFn: ({ signal }) => api<Consumers>("/api/release/consumers/", { signal }),
+    refetchInterval: (query) =>
+      query.state.data?.consumers.find((c) => c.id === consumer.id)?.handoff?.state === "collected" ? false : 2000,
+  });
+  const handoff = consumers.data?.consumers.find((c) => c.id === consumer.id)?.handoff ?? consumer.handoff;
+  return (
+    <div className="field">
+      <p>
+        Key fingerprint <span className="mono">{consumer.fingerprint}</span>. Pilot EFB shows the same fingerprint for the key
+        it uses.
+      </p>
+      <p role="status" className={handoff?.state === "collected" ? "ok" : undefined}>
+        {handoff?.state === "collected"
+          ? `Pilot EFB collected the key at ${formatMoment(handoff.at)}. It now picks up its packages by itself.`
+          : "Sent to Pilot EFB. Waiting for Pilot EFB to collect the key…"}
+      </p>
+    </div>
+  );
+}
+
+const toggle =(list: number[], id: number) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
 const firstCheckbox = (form: HTMLFormElement | null) => form?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus();
 
@@ -96,19 +136,33 @@ function packageNames(packages: ConsumerPackage[]): string {
 /** A message, and which input it is about (null: neither). */
 type FormProblem = Problem & { on: "name" | "revisions" | null };
 
-function NewConsumerForm({ busy, onDone }: { busy: RefObject<boolean>; onDone: () => void }) {
+function NewConsumerForm({
+  busy,
+  onDone,
+  handoffAvailable,
+}: {
+  busy: RefObject<boolean>;
+  onDone: () => void;
+  /** This server is paired with a Pilot EFB: offer to send the new key to it. */
+  handoffAvailable: boolean;
+}) {
   const [name, setName] = useState("");
   const [chosen, setChosen] = useState<number[]>([]);
+  const [send, setSend] = useState(true);
   const [problem, setProblem] = useState<FormProblem | null>(null);
   const fail = (text: string, on: FormProblem["on"]) => setProblem((p) => ({ ...nextProblem(p, text, on !== null), on }));
   const [copied, setCopied] = useState({ text: "", ok: true, n: 0 });
   const refresh = useRefresh();
   const { releases, options } = usePackageOptions();
-  const ids = { name: useId(), hint: useId(), error: useId(), token: useId(), note: useId() };
+  const ids = { name: useId(), hint: useId(), error: useId(), token: useId(), note: useId(), send: useId() };
   const tokenField = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const create = useMutation({
-    mutationFn: () => api<NewConsumer>("/api/release/consumers/", { method: "POST", body: { name, revisions: chosen } }),
+    mutationFn: () =>
+      api<NewConsumer>("/api/release/consumers/", {
+        method: "POST",
+        body: { name, revisions: chosen, ...(handoffAvailable ? { send_to_efb: send } : {}) },
+      }),
     gcTime: 0, // the token leaves memory with this dialog: it is shown once
     onSuccess: () => refresh(),
     onError: (e) => {
@@ -152,8 +206,11 @@ function NewConsumerForm({ busy, onDone }: { busy: RefObject<boolean>; onDone: (
           {created.packages.length
             ? `Released to it: ${packageNames(created.packages)}.`
             : "No package is released to it yet. Use Release packages in its row to send some."}{" "}
-          After you copy the token and select Done, open EFB pickup in the menu to pick them up for it.
+          {created.handoff
+            ? "Pilot EFB collects the key by itself, then picks up its packages; nobody has to copy the key."
+            : "After you copy the token and select Done, open EFB pickup in the menu to pick them up for it."}
         </p>
+        {created.handoff && <HandoffStatus consumer={created} />}
         <div className="field">
           <label htmlFor={ids.token}>Token</label>
           <input
@@ -227,9 +284,31 @@ function NewConsumerForm({ busy, onDone }: { busy: RefObject<boolean>; onDone: (
           setChosen((list) => toggle(list, id));
           setProblem((p) => (p?.on === "revisions" ? null : p));
         }}
+        onAll={(all) => {
+          setChosen(all);
+          setProblem((p) => (p?.on === "revisions" ? null : p));
+        }}
         locked={create.isPending}
         errorId={problem?.on === "revisions" ? ids.error : undefined}
       />
+      {handoffAvailable && (
+        <div className="field">
+          <label className="rl-check rl-send">
+            <input
+              type="checkbox"
+              checked={send}
+              aria-describedby={ids.send}
+              aria-disabled={create.isPending || undefined}
+              onChange={() => !create.isPending && setSend((on) => !on)}
+            />
+            <span>Send this key to Pilot EFB</span>
+          </label>
+          <p id={ids.send} className="hint">
+            Pilot EFB, which runs with this server, collects the key by itself, so nobody has to copy or paste it. Until it
+            does, the key is held in this server&apos;s memory only, never stored.
+          </p>
+        </div>
+      )}
       {problem && (
         <p key={problem.n} id={ids.error} role="alert" className="form-error">
           {problem.text}
@@ -325,6 +404,10 @@ function ReleaseForm({
         chosen={chosen}
         onToggle={(id) => {
           setChosen((list) => toggle(list, id));
+          setProblem(null);
+        }}
+        onAll={(all) => {
+          setChosen(all);
           setProblem(null);
         }}
         locked={release.isPending}
@@ -503,6 +586,16 @@ function ConsumersPanel() {
                       <th scope="row">{consumer.name}</th>
                       <td>
                         <span className="state" data-state={consumer.is_active ? "active" : "inactive"}>{consumer.is_active ? "Active" : "Deactivated"}</span>
+                        <span className="block muted">
+                          Key <span className="mono rl-nowrap">{consumer.fingerprint}</span>
+                        </span>
+                        {consumer.handoff && (
+                          <span className="block muted">
+                            {consumer.handoff.state === "collected"
+                              ? `Collected by Pilot EFB ${formatMoment(consumer.handoff.at)}`
+                              : "Sent to Pilot EFB, not collected yet"}
+                          </span>
+                        )}
                       </td>
                       <td>
                         {formatMoment(consumer.created_at)}
@@ -575,7 +668,7 @@ function ConsumersPanel() {
         onClose={close}
         returnFocus={returnFocus}
       >
-        {open?.kind === "new" && <NewConsumerForm busy={busy} onDone={close} />}
+        {open?.kind === "new" && <NewConsumerForm busy={busy} onDone={close} handoffAvailable={consumers.data?.handoff_available === true} />}
         {open?.kind === "release" && (
           <ReleaseForm
             consumer={open.consumer}

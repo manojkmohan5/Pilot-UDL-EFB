@@ -17,7 +17,7 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -42,6 +42,7 @@ from .format import (
     revision_object,
     short_revision,
 )
+from . import handoff
 from .models import Allocation, Delivery, deliver
 from .package import build_package, package_name
 
@@ -446,6 +447,7 @@ class PackagesView(PublicView):
     )
     def get(self, request):
         consumer = request.user
+        handoff.collected(consumer)  # reading with a key sent to Pilot EFB shows Pilot EFB has it
         got = {d.revision_id: d.delivered_at for d in Delivery.objects.filter(consumer=consumer)}
         allocations = (
             Allocation.objects.filter(consumer=consumer, revision__in=_released())
@@ -469,3 +471,42 @@ class PackagesView(PublicView):
                 "download": rev.document.pilot_download,
             })
         return Response({"consumer": consumer.name, "packages": packages})
+
+
+@extend_schema(tags=["public"])
+class HandoffView(APIView):
+    """The key an administrator sent to the Pilot EFB paired with this server (release/handoff.py)."""
+
+    authentication_classes = []  # that app has no key yet: the pairing secret is its credential
+    permission_classes = []
+
+    @extend_schema(
+        summary="Collect the key sent to Pilot EFB",
+        description=(
+            "For the Pilot EFB paired with this server. Send the pairing secret both servers were started with "
+            "(UDL_EFB_HANDOFF_SECRET) as `X-Handoff-Secret`. 200 with `key`, `consumer`, `fingerprint`, `sentAt` and "
+            "`sentBy` while a key waits, 204 when none does. The key keeps waiting until the app reads "
+            "GET /api/public/packages/ with it, so a lost answer can be asked for again. 404 when this server is not "
+            "paired; 403 for a wrong secret."
+        ),
+        request=None,
+        responses={200: OpenApiTypes.OBJECT, 204: None},
+    )
+    def post(self, request):
+        if not handoff.available():
+            raise NotFound()  # not paired: as if there were no such address
+        if not handoff.secret_matches(request.headers.get("X-Handoff-Secret", "")):
+            raise PermissionDenied("The pairing secret does not match the one this server was started with.")
+        waiting = handoff.waiting()
+        consumer = waiting and ApiToken.objects.filter(pk=waiting["consumer"], kind=ApiToken.Kind.EFB, is_active=True).first()
+        if not consumer:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        response = Response({
+            "key": waiting["key"],
+            "consumer": consumer.name,
+            "fingerprint": handoff.fingerprint(consumer.token_hash),
+            "sentAt": iso_timestamp(waiting["at"]),
+            "sentBy": waiting["by"],
+        })
+        response["Cache-Control"] = "no-store"  # a key is kept by no cache
+        return response
