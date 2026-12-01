@@ -1,0 +1,4 @@
+# PDFs are binary; never convert their line endings
+*.pdf binary
+# The client's sample set is kept byte for byte (release packages carry its XML and its checksums)
+udl/data/** -text

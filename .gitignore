@@ -1,0 +1,38 @@
+# Dependencies and builds
+node_modules/
+dist/
+dist-*/
+.vite/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.local.*
+
+# Runtime data
+udl/backend/media/
+udl/backend/staticfiles/
+efb/backend/db.sqlite3
+efb/backend/db.sqlite3-*
+efb/backend/auth_data/
+efb/backend/udl_store/
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
