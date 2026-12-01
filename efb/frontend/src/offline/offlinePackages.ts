@@ -372,19 +372,22 @@ async function runSync({ force = false }: { force?: boolean }): Promise<void> {
 
 let started = false;
 
-/** Check for new revisions at start-up, on reconnect, on return to the app and every 15 minutes. */
+/** Check for new revisions at start-up, on sign-in, on reconnect, on return to the app and every 15 minutes. */
 export function startOfflineSync(): () => void {
   if (started || typeof window === "undefined") return () => undefined;
   started = true;
   const sync = () => void syncOfflineLibrary();
   const onVisible = () => document.visibilityState === "visible" && sync();
   window.addEventListener("online", sync);
+  // Sign-in (auth/session.ts) has already cleared another account's copies; save this account's now.
+  window.addEventListener("efb-signed-in", sync);
   document.addEventListener("visibilitychange", onVisible);
   const timer = window.setInterval(sync, 15 * 60_000);
   void refreshPackages().then(sync);
   return () => {
     started = false;
     window.removeEventListener("online", sync);
+    window.removeEventListener("efb-signed-in", sync);
     document.removeEventListener("visibilitychange", onVisible);
     window.clearInterval(timer);
   };
