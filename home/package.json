@@ -1,0 +1,19 @@
+{
+  "name": "udl-efb-home",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The front page of the integrated system: choose United Document Library or Pilot EFB.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "framer-motion": "14.7.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.2.0",
+    "vite": "7.3.6"
+  }
+}

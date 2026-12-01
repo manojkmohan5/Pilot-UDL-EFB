@@ -1,0 +1,246 @@
+/* The front page. Colours from the integration specification, section 18: navy #051465, gold #F4B321
+   with its text #2E2100, white on black for the bars. Text sits on dark shades, so it stays readable
+   over either picture. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: #05070d;
+  color: #ffffff;
+  font: 16px/1.5 Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stage { position: fixed; inset: 0; overflow: hidden; }
+.sides { position: absolute; inset: 0; margin: 0; }
+
+/* One side of the split. The right side lies on top and is cut along the seam (App.jsx). */
+.side {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 88px 6vw 96px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.side--left { z-index: 1; justify-content: flex-start; }
+.side--right { z-index: 2; justify-content: flex-end; }
+
+.side__picture {
+  position: absolute;
+  top: 0;
+  width: 72vw;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, filter;
+}
+.side--left .side__picture { left: 0; transform-origin: 35% 50%; }
+.side--right .side__picture { right: 0; transform-origin: 65% 50%; }
+
+.side__shade { position: absolute; inset: 0; pointer-events: none; }
+.side--left .side__shade {
+  background:
+    linear-gradient(90deg, rgb(5 20 101 / 94%) 0%, rgb(5 20 101 / 82%) 28%, rgb(5 20 101 / 30%) 52%, rgb(5 20 101 / 0%) 70%),
+    linear-gradient(0deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 0%) 40%);
+}
+.side--right .side__shade {
+  background:
+    linear-gradient(270deg, rgb(3 8 20 / 94%) 0%, rgb(3 8 20 / 80%) 28%, rgb(3 8 20 / 28%) 55%, rgb(3 8 20 / 0%) 72%),
+    linear-gradient(0deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 0%) 40%);
+}
+
+.side__content { position: relative; width: 34vw; max-width: 620px; }
+.side--left .side__content { transform-origin: 0% 50%; }
+.side--right .side__content { transform-origin: 100% 50%; }
+
+.side__audience {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: rgb(255 255 255 / 88%);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.side__logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+}
+.side__title {
+  margin: 18px 0 12px;
+  font-size: clamp(2rem, 3.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 35%);
+}
+.side__tagline {
+  max-width: 46ch;
+  margin: 0 0 22px;
+  color: rgb(255 255 255 / 90%);
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+}
+.side__points {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 26px;
+  padding: 0;
+  list-style: none;
+}
+.side__points li {
+  position: relative;
+  padding-left: 26px;
+  color: rgb(255 255 255 / 92%);
+  font-size: clamp(0.95rem, 1.05vw, 1.0625rem);
+  line-height: 1.45;
+}
+.side__points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 14px;
+  height: 2px;
+  background: #f4b321;
+}
+
+.side__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.side__open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #051465;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+.side__open:hover { background: #f4b321; color: #2e2100; }
+.side__open:focus-visible { outline: 3px solid #f4b321; outline-offset: 3px; }
+
+.side__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.side__status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+.side__status[data-running="true"]::before { background: #34d399; box-shadow: 0 0 0 4px rgb(52 211 153 / 25%); }
+.side__status[data-running="false"]::before { background: #f4b321; }
+
+/* The seam between the two sides: a thin gold light. */
+.seam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgb(244 179 33 / 60%));
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 16px 28px;
+  background: linear-gradient(180deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 0%));
+  pointer-events: none;
+}
+.bar__brands { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 0.9375rem; font-weight: 600; }
+.bar__brands img { width: 28px; height: 28px; border-radius: 6px; }
+.bar__and { margin: 0 6px; color: rgb(255 255 255 / 60%); }
+.bar__hint { margin: 0; color: rgb(255 255 255 / 82%); font-size: 0.875rem; }
+
+.flow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 14px 28px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  background: rgb(3 6 14 / 78%);
+  backdrop-filter: blur(8px);
+  color: rgb(255 255 255 / 88%);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+.flow ol { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.flow li { display: flex; align-items: center; gap: 10px; counter-increment: step; }
+.flow li::before {
+  content: counter(step);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f4b321;
+  color: #2e2100;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.flow p { margin: 0; color: rgb(255 255 255 / 66%); }
+
+/* Short screens (a laptop with browser zoom, a projector): tighter type and spacing, so a side in focus
+   fits between the bars. */
+@media (max-height: 820px) {
+  .side { padding-top: 72px; padding-bottom: 64px; }
+  .side__logo { width: 36px; height: 36px; border-radius: 8px; }
+  .side__title { margin: 10px 0 8px; font-size: clamp(1.75rem, min(3vw, 6.4vh), 3rem); }
+  .side__tagline { margin-bottom: 14px; font-size: clamp(0.95rem, min(1.15vw, 2.4vh), 1.125rem); }
+  .side__points { gap: 6px; margin-bottom: 16px; }
+  .side__points li { font-size: clamp(0.875rem, min(1vw, 2.2vh), 1rem); line-height: 1.4; }
+  .side__open { min-height: 44px; padding: 10px 18px; }
+  .bar { padding: 12px 24px; }
+  .flow { padding: 10px 24px; }
+}
+
+/* Narrow screens: the sides are stacked, everything shown, nothing hidden behind a pointer. */
+.stage--stacked { position: relative; inset: auto; min-height: 100vh; overflow: visible; }
+.stage--stacked .bar { position: relative; background: #000000; }
+.stage--stacked .bar__hint { display: none; }
+.stage--stacked .sides { position: relative; inset: auto; }
+.stage--stacked .side { position: relative; inset: auto; min-height: 60vh; padding: 48px 20px; justify-content: flex-start; }
+.stage--stacked .side__picture { width: 100%; }
+.stage--stacked .side__content { width: 100%; max-width: 640px; }
+.stage--stacked .side--left .side__shade,
+.stage--stacked .side--right .side__shade {
+  background: linear-gradient(0deg, rgb(3 8 20 / 92%) 0%, rgb(3 8 20 / 70%) 55%, rgb(3 8 20 / 45%) 100%);
+}
+.stage--stacked .flow { position: relative; flex-direction: column; align-items: flex-start; pointer-events: auto; }
+.stage--stacked .flow ol { flex-direction: column; }
