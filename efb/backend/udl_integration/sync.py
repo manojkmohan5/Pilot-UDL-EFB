@@ -26,7 +26,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from udl_integration.client import UdlClient, UdlError, UdlNotFound
+from udl_integration.client import UdlAuthError, UdlClient, UdlError, UdlNotFound
 from udl_integration.installer import Expected, InstallError, install_bytes
 from udl_integration.locking import SyncLease
 from udl_integration.markings import refresh_markings
@@ -50,6 +50,8 @@ class CycleReport:
     markings_refreshed: list[int] = field(default_factory=list)
     skipped: str | None = None
     errors: list[str] = field(default_factory=list)
+    # The portal refused the consumer key (401 or 403) on this cycle.
+    refused: bool = False
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
@@ -278,11 +280,13 @@ def _run_cycle(client: UdlClient, report: CycleReport, lease: SyncLease) -> None
         poll_events(client, report)
     except UdlError as error:
         report.errors.append(f"Events: {error}")
+        report.refused |= isinstance(error, UdlAuthError)
     documents = fetch_documents(client, report)
     try:
         _, records = refresh_packages(client, report, documents)
     except UdlError as error:
         report.errors.append(f"Packages: {error}")
+        report.refused |= isinstance(error, UdlAuthError)
         records = list(ReleasedPackage.objects.exclude(revision_id=None))
     for record in records:
         lease.renew()

@@ -4633,6 +4633,27 @@ button.pdf-mark__badge {
   padding: 0.5rem 0;
 }
 
+/* United Document Library connection (UdlConnection.tsx). The state is in words; the edge colour repeats it. */
+.udl-connection {
+  margin: 0 0 1.25rem;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--caution);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.udl-connection[data-state="connected"] { border-left-color: var(--success); }
+.udl-connection[data-state="refused"] { border-left-color: var(--warning); }
+.udl-connection h2 {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.udl-connection p { margin: 0; }
+.udl-connection .udl-connection__detail { margin-top: 0.25rem; color: var(--muted); font-size: var(--text-sm); }
+
 /* Admin portal forms */
 .forms-page { min-height: 100vh; }
 .forms-body { max-width: 760px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }

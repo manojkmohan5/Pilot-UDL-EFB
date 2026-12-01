@@ -145,6 +145,8 @@ class ClientTests(SimpleTestCase):
 
 
 class ConfigTests(SimpleTestCase):
+    databases = {"default"}  # the key may also be one collected from the portal (handoff.py)
+
     @override_settings(UDL_BASE_URL="", UDL_EFB_TOKEN=TOKEN)
     def test_base_url_required(self):
         with self.assertRaisesMessage(UdlConfigurationError, "UDL_BASE_URL"):

@@ -22,6 +22,26 @@ class SyncCursor(models.Model):
         return f"{self.name}={self.value}"
 
 
+class ConsumerKey(models.Model):
+    """The consumer key collected from the admin portal (``handoff.py``): one row, the newest.
+
+    A server-side secret like ``UDL_EFB_TOKEN``: never returned by an endpoint,
+    never logged, never in ``str()``.
+    """
+
+    key = models.CharField(max_length=200)
+    consumer = models.CharField(max_length=120, blank=True)
+    fingerprint = models.CharField(max_length=16)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    sent_by = models.CharField(max_length=150, blank=True)
+    collected_at = models.DateTimeField(default=timezone.now)
+    # When the portal last refused the key (401 or 403); cleared once it accepts it again.
+    refused_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self) -> str:
+        return f"{self.consumer or 'Consumer'} key {self.fingerprint}"
+
+
 class PublishEvent(models.Model):
     """One publish event read from ``GET /api/public/events/``, kept once."""
 

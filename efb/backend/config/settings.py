@@ -143,6 +143,9 @@ EFB_DEVICE_AUDIT_ENABLED = _flag("EFB_DEVICE_AUDIT_ENABLED")
 UDL_INTEGRATION_ENABLED = _flag("UDL_INTEGRATION_ENABLED")
 UDL_BASE_URL = os.environ.get("UDL_BASE_URL", "").strip().rstrip("/")
 UDL_EFB_TOKEN = os.environ.get("UDL_EFB_TOKEN", "").strip()
+# The pairing secret shared with United Document Library (udl_integration/handoff.py). With it set, this
+# server collects the consumer key UDL's administrator sends it, so UDL_EFB_TOKEN can stay unset.
+UDL_EFB_HANDOFF_SECRET = os.environ.get("UDL_EFB_HANDOFF_SECRET", "").strip()
 UDL_REQUEST_TIMEOUT = float(os.environ.get("UDL_REQUEST_TIMEOUT", "30"))
 UDL_DOWNLOAD_TIMEOUT = float(os.environ.get("UDL_DOWNLOAD_TIMEOUT", "300"))
 UDL_POLL_INTERVAL = int(os.environ.get("UDL_POLL_INTERVAL", "45"))

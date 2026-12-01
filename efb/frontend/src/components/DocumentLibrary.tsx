@@ -15,6 +15,7 @@ import { RevisionSelector, RevisionStatusChip, revisionName } from "./RevisionSe
 import { InfoIcon } from "./Icons";
 import { LibraryHero, LibrarySummary } from "./LibraryHero";
 import { TopBar } from "./TopBar";
+import { UdlConnection } from "./UdlConnection";
 import { OfflinePanel, SavedChip } from "../offline/OfflinePanel";
 
 function DocumentRow({ document }: { document: DocumentSummary }) {
@@ -219,6 +220,17 @@ export function ApiDocumentLibrary() {
     return () => controller.abort();
   }, [attempt]);
 
+  // New revisions arrived from United Document Library: reload the list in place, without the loading screen.
+  const [arrivals, setArrivals] = useState(0);
+  useEffect(() => {
+    if (arrivals === 0) return;
+    const controller = new AbortController();
+    void getDocumentLibraryFromApi(controller.signal).then((result) => {
+      if (!controller.signal.aborted && result.ok) setDocuments(result.data.documents);
+    });
+    return () => controller.abort();
+  }, [arrivals]);
+
   if (error) {
     return (
       <LibraryFrame checklists={<ChecklistSection />}>
@@ -237,6 +249,7 @@ export function ApiDocumentLibrary() {
 
   return (
     <LibraryFrame checklists={<ChecklistSection />} documents={documents}>
+      {AUTH_ENABLED && <UdlConnection onInstalled={() => setArrivals((value) => value + 1)} />}
       {documents.length === 0 ? (
         <EmptyState message="No documents are available." />
       ) : (

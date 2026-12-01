@@ -83,15 +83,20 @@ class UdlConfig:
 
     @classmethod
     def from_settings(cls) -> "UdlConfig":
+        from udl_integration.handoff import current_key  # handoff.py imports this module
+
         base_url = (getattr(settings, "UDL_BASE_URL", "") or "").rstrip("/")
-        token = getattr(settings, "UDL_EFB_TOKEN", "") or ""
         if not base_url:
             raise UdlConfigurationError("UDL_BASE_URL is not set.")
         scheme = parse.urlsplit(base_url).scheme
         if scheme not in {"http", "https"}:
             raise UdlConfigurationError("UDL_BASE_URL must start with http:// or https://.")
+        token = current_key()  # the key collected from the portal, else UDL_EFB_TOKEN
         if not token:
-            raise UdlConfigurationError("UDL_EFB_TOKEN is not set.")
+            raise UdlConfigurationError(
+                "No consumer key yet: United Document Library has not sent one (Distribution, New consumer, "
+                "Send this key to Pilot EFB), and UDL_EFB_TOKEN is not set."
+            )
         return cls(
             base_url=base_url,
             token=token,
@@ -100,6 +105,44 @@ class UdlConfig:
             max_retries=max(0, int(settings.UDL_MAX_RETRIES)),
             max_package_bytes=int(settings.UDL_MAX_PACKAGE_BYTES),
         )
+
+
+def take_handoff(base_url: str, secret: str, *, timeout: float = 10.0, opener=None) -> dict | None:
+    """``POST /api/public/handoff/``: the consumer key the portal holds for this app, or None when none waits.
+
+    The pairing secret is sent in its own header, never a Bearer token, and
+    redirects are refused as everywhere else. The answer carries a key, so
+    it is never logged.
+    """
+    req = request.Request(
+        f"{base_url.rstrip('/')}/api/public/handoff/",
+        data=b"",
+        method="POST",
+        headers={"X-Handoff-Secret": secret, "Accept": "application/json", "User-Agent": "pilot-efb-udl-client/1"},
+    )
+    try:
+        with (opener or request.build_opener(_NoRedirect)).open(req, timeout=timeout) as response:
+            if response.status == 204:
+                return None
+            raw = UdlClient._read(response, 64 * 1024)
+    except urlerror.HTTPError as error:
+        label = f"POST /api/public/handoff/ returned {error.code}"
+        if error.code in (401, 403):
+            raise UdlAuthError(f"{label}: the portal refused the pairing secret.", status=error.code) from None
+        if error.code == 404:
+            raise UdlNotFound(f"{label}: the portal was not started with a pairing secret.", status=404) from None
+        if error.code >= 500 or error.code == 429:
+            raise UdlServerError(label, status=error.code) from None
+        raise UdlResponseError(label, status=error.code) from None
+    except (urlerror.URLError, socket.timeout, TimeoutError, ConnectionError, OSError) as error:
+        raise UdlNetworkError(f"POST /api/public/handoff/ failed: {getattr(error, 'reason', error)}") from None
+    try:
+        body = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise UdlResponseError("POST /api/public/handoff/ did not return JSON.") from None
+    if not isinstance(body, dict) or not isinstance(body.get("key"), str) or not body["key"].strip():
+        raise UdlResponseError("POST /api/public/handoff/ did not return a key.")
+    return body
 
 
 def _error_detail(body: Any) -> str:

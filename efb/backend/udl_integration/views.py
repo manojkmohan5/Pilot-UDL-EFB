@@ -18,7 +18,7 @@ from documents.models import DocumentVersion
 from documents.api_errors import AUTHENTICATION_REQUIRED, FEATURE_DISABLED, ApiError
 from documents.permissions import AUTHENTICATION
 from udl_integration import forms as form_rules
-from udl_integration import locking, sync
+from udl_integration import handoff, locking, sync
 from udl_integration.locking import SyncBusy
 from udl_integration.markings import stale_markings
 from udl_integration.client import (
@@ -111,7 +111,9 @@ def status(request):
     counts = {value: ReleasedPackage.objects.filter(status=value).count() for value in ReleasedPackage.Status.values}
     return Response({
         "enabled": settings.UDL_INTEGRATION_ENABLED,
-        "configured": bool(settings.UDL_BASE_URL and settings.UDL_EFB_TOKEN),
+        "configured": bool(settings.UDL_BASE_URL and handoff.current_key()),
+        # The consumer key: where it came from, its fingerprint and state, never the key itself.
+        "connection": handoff.status(),
         "pollIntervalSeconds": max(30, settings.UDL_POLL_INTERVAL),
         "lastEventsPoll": (sync.SyncCursor.objects.filter(name=sync.EVENTS_CURSOR).values_list("updated_at", flat=True).first()),
         "packages": counts,
