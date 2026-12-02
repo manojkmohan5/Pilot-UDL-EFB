@@ -46,10 +46,17 @@ media, logs, process list and `secrets.env`. The apps also keep three git-ignore
 `setup` and `bootstrap` refuse to run if the state directory exists, so they can never overwrite a working demo.
 To start over: `./demo.sh reset --yes && ./demo.sh bootstrap`.
 
+`setup` and `bootstrap` also refuse, and change nothing, when the checkout already has runtime data but no `.demo`:
+if `efb/backend/db.sqlite3`, `efb/backend/udl_store` or `efb/backend/auth_data` exist, they belong to another run (a demo
+started by hand, or another copy). Use a fresh clone, or move or delete those items yourself. `reset --yes` only acts
+when `.demo` exists; in a checkout without `.demo` it prints "Nothing to reset" and touches nothing.
+
 ## Ports and isolation
 
 Defaults: front page 5180, Pilot EFB 5183, UDL 5184, UDL API 8010, Pilot EFB API 8011, PostgreSQL 5436 (TCP on
-127.0.0.1 only). Another set, for example to run beside a live demo:
+127.0.0.1 only). **These defaults collide with the live demo on the
+rehearsal laptop that was used for validation** (the script's port check refuses to start there, which is right):
+set the `DEMO_*_PORT` variables below to test on that machine. Another set, for example to run beside a live demo:
 
 ```bash
 DEMO_HOME_PORT=5190 DEMO_EFB_WEB_PORT=5193 DEMO_UDL_WEB_PORT=5194 DEMO_UDL_API_PORT=8020 \

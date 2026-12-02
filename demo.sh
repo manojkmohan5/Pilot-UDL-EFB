@@ -108,10 +108,24 @@ need_setup() {
 bootstrap_py() { "$UDL_PY" "$ROOT/scripts/demo_bootstrap.py" --root "$ROOT" --secrets "$SECRETS" --udl "http://127.0.0.1:$UDL_API_PORT" \
   --efb "http://127.0.0.1:$EFB_API_PORT" --efb-web "http://127.0.0.1:$EFB_WEB_PORT" --poll-interval "$POLL_INTERVAL" --expect-installed "${DEMO_EXPECT_INSTALLED:-12}" "$@"; }
 
+# Never overwrite another run's runtime data: these three items live in the checkout (the apps require that), so
+# a checkout that already has them but no state directory belongs to another run.
+guard_existing_runtime_data() {
+  local item found=()
+  for item in efb/backend/db.sqlite3 efb/backend/udl_store efb/backend/auth_data; do [ -e "$ROOT/$item" ] && found+=("$item"); done
+  if [ ${#found[@]} -gt 0 ]; then
+    printf 'ERROR: this checkout already has runtime data from another run: %s\n' "${found[*]}" >&2
+    printf '       They belong to something else (a demo started by hand or by another copy), and %s is not in use here.\n' "$STATE" >&2
+    printf '       Nothing was changed. Use a fresh clone, or move or delete those items yourself.\n' >&2
+    exit 1
+  fi
+}
+
 # ---------- commands ----------
 cmd_setup() {
   check_tools
   [ ! -e "$STATE" ] || die "$STATE already exists. Setup does not touch an existing state directory. Use ./demo.sh start, or ./demo.sh reset --yes to delete it and begin again."
+  guard_existing_runtime_data
   local py; py="$(find_python)"
   say "Python: $py   Node: $(node --version)   PostgreSQL tools: $PGBIN"
   umask 077; mkdir -p "$STATE" "$PIDS" "$LOGS" "$STATE/udl-media" "$STATE/outbox"; chmod 700 "$STATE"
@@ -191,6 +205,7 @@ cmd_bootstrap() {
   local t0=$SECONDS
   check_tools
   [ ! -e "$STATE" ] || die "$STATE already exists. Bootstrap does not touch an existing state directory. Use ./demo.sh start, or ./demo.sh reset --yes first."
+  guard_existing_runtime_data
   cmd_setup; local t1=$SECONDS
   init_data; local t2=$SECONDS
   cmd_start; local t3=$SECONDS
