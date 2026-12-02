@@ -36,3 +36,6 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local demo state and secrets (demo.sh)
+.demo/
