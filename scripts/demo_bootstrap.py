@@ -25,7 +25,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-EXPECTED_INSTALLED = 12
+EXPECTED_INSTALLED = 12  # the demonstration state; verify takes --expect-installed (DEMO_EXPECT_INSTALLED in demo.sh) after more publications
 
 
 def read_secrets(path):
@@ -235,7 +235,8 @@ def verify(args, secrets, root):
     else:
         fail(f"consumer connection: state {conn.get('state')}, Team A consumers {[c['name'] for c in consumers]}")
     p = st["packages"]
-    (ok if p["installed"] == EXPECTED_INSTALLED and p["failed"] == 0 else fail)(f"{p['installed']} packages installed, {p['failed']} failed (expected {EXPECTED_INSTALLED}, 0)")
+    want = args.expect_installed
+    (ok if p["installed"] == want and p["failed"] == 0 else fail)(f"{p['installed']} packages installed, {p['failed']} failed (expected {want}, 0)")
     (ok if st["acknowledgmentsPending"] == 0 else fail)(f"{st['acknowledgmentsPending']} acknowledgments pending")
     last = st.get("lastEventsPoll")
     if last:
@@ -297,6 +298,7 @@ def main():
     ap.add_argument("--efb-web", required=True)
     ap.add_argument("--poll-interval", type=int, default=30)
     ap.add_argument("--timeout", type=int, default=180)
+    ap.add_argument("--expect-installed", type=int, default=EXPECTED_INSTALLED)
     args = ap.parse_args()
     root, secrets = Path(args.root), read_secrets(args.secrets)
     if args.mode == "populate":

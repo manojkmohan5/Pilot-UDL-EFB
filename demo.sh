@@ -106,7 +106,7 @@ need_setup() {
   done
 }
 bootstrap_py() { "$UDL_PY" "$ROOT/scripts/demo_bootstrap.py" --root "$ROOT" --secrets "$SECRETS" --udl "http://127.0.0.1:$UDL_API_PORT" \
-  --efb "http://127.0.0.1:$EFB_API_PORT" --efb-web "http://127.0.0.1:$EFB_WEB_PORT" --poll-interval "$POLL_INTERVAL" "$@"; }
+  --efb "http://127.0.0.1:$EFB_API_PORT" --efb-web "http://127.0.0.1:$EFB_WEB_PORT" --poll-interval "$POLL_INTERVAL" --expect-installed "${DEMO_EXPECT_INSTALLED:-12}" "$@"; }
 
 # ---------- commands ----------
 cmd_setup() {
