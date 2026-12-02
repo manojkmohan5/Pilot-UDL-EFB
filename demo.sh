@@ -94,8 +94,8 @@ efb_env() {
 start_pg() {
   pg_running && return 0
   port_busy "$PG_PORT" && die "Port $PG_PORT is in use by something that is not this demo's PostgreSQL. Set DEMO_PG_PORT to a free port."
-  mkdir -p "$STATE/pgsock"
-  "$PGBIN/pg_ctl" -D "$STATE/pgdata" -o "-p $PG_PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories=$STATE/pgsock" \
+  # TCP on 127.0.0.1 only: no unix socket, so a repository path with spaces or a long path cannot break it
+  "$PGBIN/pg_ctl" -D "$STATE/pgdata" -o "-p $PG_PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories=" \
     -l "$LOGS/postgres.log" start -w >/dev/null || die "PostgreSQL did not start. See $LOGS/postgres.log"
 }
 need_setup() {
