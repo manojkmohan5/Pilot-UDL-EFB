@@ -119,6 +119,13 @@ WOM Rev 9 is neither released nor uploaded (0 rows) and its file is present.
 Most of the 67 s scenario phase is Pilot EFB's 30-second poll interval (twice). A cold network install (no caches)
 was not measured and will be slower, mainly `npm ci` and `pip`.
 
+## Two things to know about `verify`
+
+- It signs in six Team A accounts, and UDL's login throttle is 10 per minute. `bootstrap` already runs `verify` once, so a second run within about a minute can fail with HTTP 429. Wait a minute and run it again.
+- It is a pre-demo check. After WOM Rev 9 is published live it reports "WOM Rev 9 is not released/absent" as a failure, and 12 installed as a failure unless you set `DEMO_EXPECT_INSTALLED=13`. Both are expected.
+
+The recovery of this exact release commit from a git bundle (clone, `bootstrap`, `verify`) took 103 s with warm caches on 1 December 2026; bootstrap ended with `verify` all good, 12 installed, 0 failed.
+
 ## If something goes wrong
 
 | Symptom | Do |

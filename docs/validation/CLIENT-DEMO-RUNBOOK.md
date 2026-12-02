@@ -7,10 +7,12 @@ Rule for this runbook: it claims only what was implemented **and** verified. Ite
 Default ports (overridable with the `DEMO_*_PORT` variables): front page 5180, Pilot EFB 5183, UDL web 5184, UDL API 8010, EFB API 8011, PostgreSQL 5436. Use the same host name (`localhost`) throughout.
 
 ## Before the meeting
-1. From the repository root: `./demo.sh status` (six services up, PostgreSQL accepting), then `./demo.sh verify` (health, both sign-ins, consumer connected, 12 packages installed, WOM Rev 9 absent). Start with `./demo.sh start`; stop with `./demo.sh stop`. Never run `./demo.sh reset --yes` before a meeting: it deletes the demo state.
+1. From the repository root: `./demo.sh status` (six services up, PostgreSQL accepting), then `./demo.sh verify` (health, both sign-ins, consumer connected, 12 packages installed, WOM Rev 9 absent). Run `verify` **once**, then wait about a minute before signing in by hand or running it again: it signs in six Team A accounts and UDL's login throttle is 10 per minute (an immediate second run fails with HTTP 429). Start with `./demo.sh start`; stop with `./demo.sh stop`. Never run `./demo.sh reset --yes` before a meeting: it deletes the demo state.
 2. Expected state: consumer `Pilot EFB` connected, 12 installed revisions, WOM Rev 7 in force, **WOM Rev 8 scheduled** (15 DEC 2026), **WOM Rev 9 absent** (reserved; its source file is `udl/data/team-test/WOM_Rev9_compliance-test.xml`).
 3. Credentials are generated at setup into `.demo/secrets.env` (`./demo.sh credentials` says where). Read it privately; do not display it. Enter the invitation code from that file once in UDL so the account list shows, and set the theme to Light.
 4. Real device checks to do yourself: airplane-mode offline reading on the demo device; the library search box with a real keyboard.
+
+`verify` is a **pre-demo** check. After the live WOM Rev 9 publication it correctly reports "WOM Rev 9 is not released/absent" as a failure, and the installed count as a failure unless you run `DEMO_EXPECT_INSTALLED=13 ./demo.sh verify`.
 
 ## Part A: Team A, live (uses WOM Rev 9, the only reserved revision)
 Open the front page, choose United Document Library. Say "the airline", never its name.

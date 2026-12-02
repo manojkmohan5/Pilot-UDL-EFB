@@ -43,7 +43,8 @@ git switch <release branch>
                       # generated credentials, builds), synthetic data, six services, the Pilot EFB consumer
                       # through the real key handoff, and a final verify. About 2 minutes with warm caches.
 ./demo.sh status      # what is running
-./demo.sh verify      # health, sign-ins, consumer, 12 installed revisions, WOM Rev 9 still unpublished
+./demo.sh verify      # pre-demo check: health, sign-ins, consumer, 12 installed revisions, WOM Rev 9 still unpublished
+                      # (run it once; wait a minute before running it again: the login throttle is 10 per minute)
 ./demo.sh stop        # stops only what it started (data kept); ./demo.sh start brings it back
 ```
 
