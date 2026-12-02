@@ -77,7 +77,7 @@ psql_run() { PGPASSWORD="$PG_PASSWORD" "$PGBIN/psql" -h 127.0.0.1 -p "$PG_PORT" 
 http_code() { curl -s -o /dev/null -m 4 -w '%{http_code}' "$1" || true; }
 running() { [ -f "$PIDS/$1.pid" ] && kill -0 "$(cat "$PIDS/$1.pid")" 2>/dev/null; }
 any_running() { local n; for n in $SERVICES; do running "$n" && return 0; done; return 1; }
-launch() { local name=$1 dir=$2; shift 2; ( cd "$dir" && nohup "$@" >"$LOGS/$name.log" 2>&1 & echo $! >"$PIDS/$name.pid" ); }
+launch() { local name=$1 dir=$2; shift 2; ( cd "$dir" || exit 1; nohup "$@" >"$LOGS/$name.log" 2>&1 & echo $! >"$PIDS/$name.pid" ); }
 phase() { PHASE_T=$SECONDS; printf -- '- %s\n' "$1"; }
 phase_done() { printf '    (%ss)\n' "$((SECONDS - PHASE_T))"; }
 
