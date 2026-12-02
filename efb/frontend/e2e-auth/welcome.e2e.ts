@@ -17,7 +17,7 @@ test("each account is welcomed by name on the library, also after a refresh", as
     await expect(welcome(page)).toHaveText(`Welcome, ${account.name}`);
 
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Document library" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Document library", exact: true })).toBeVisible();
     await expect(welcome(page)).toHaveText(`Welcome, ${account.name}`);
 
     // The account menu shows the name and the role.

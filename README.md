@@ -31,7 +31,28 @@ Each application keeps its own database: UDL in PostgreSQL, Pilot EFB in SQLite.
 
 Both applications show the key's fingerprint, for example `53AE E9D2`, so you can see they hold the same key. The key itself never reaches a browser after it is issued.
 
-## Requirements
+## Quick start on macOS (and Linux)
+
+Prerequisites: Python 3.11, Node.js 20 or newer (22 was validated), PostgreSQL 17 (`brew install postgresql@17`). Docker is **not** needed on this path.
+
+```sh
+git clone <this repository>
+cd Pilot-UDL-EFB
+git switch <release branch>
+./demo.sh bootstrap   # one command: setup (environments, locked dependencies, own PostgreSQL cluster,
+                      # generated credentials, builds), synthetic data, six services, the Pilot EFB consumer
+                      # through the real key handoff, and a final verify. About 2 minutes with warm caches.
+./demo.sh status      # what is running
+./demo.sh verify      # pre-demo check: health, sign-ins, consumer, 12 installed revisions, WOM Rev 9 still unpublished
+                      # (run it once; wait a minute before running it again: the login throttle is 10 per minute)
+./demo.sh stop        # stops only what it started (data kept); ./demo.sh start brings it back
+```
+
+All state (database, media, logs, generated credentials) lives in one folder, `.demo/` by default (ignored by Git). Credentials are generated at setup, in a private file; they are never printed or committed. Full recovery procedure, timings and troubleshooting: [docs/DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md).
+
+The Windows route (`demo.ps1`, below) is unchanged. It was written by Team A and **was not tested in this validation**.
+
+## Requirements (Windows, `demo.ps1`)
 
 - Windows 10 or 11, with PowerShell
 - Python 3.11 or newer
@@ -179,3 +200,56 @@ Tests cover each of these:
 ```
 
 It stops the services and UDL's database. The data stays until the next `reset`.
+
+## Architecture
+
+```
+ Browser ──► front page (home/, static)
+   │
+   ├──► UDL web (React) ──► UDL back end (Django) ──► PostgreSQL (UDL's data: manuals, reviews, releases, forms)
+   │                              ▲   public API (Bearer consumer key)
+   │                              │   POST /api/public/handoff/  (pairing secret, once)
+   └──► Pilot EFB app (React, service worker) ──► Pilot EFB back end (Django, SQLite)
+                                                   └─ udl_sync --loop: events, packages, acknowledgments
+```
+
+- **UDL** (`udl/`) is the single source of truth: upload, review, approval, publication, distribution, forms. PostgreSQL.
+- **Pilot EFB** (`efb/`) keeps its own SQLite database and installed package store. It reads UDL only through UDL's public API, server to server.
+- **Offline:** the Pilot EFB app is built and served with a service worker; installed manuals are saved on the device after sign-in.
+
+## Validation results (by stage)
+
+Not every suite was rerun at every commit. Stages: `a9589aa` = Team A's `f8e8d7e` plus the sample-PDF restore; `aff1878` = plus the "New releases" refresh fix.
+
+| Result | Stage |
+|---|---|
+| UDL back end 593 passed (PostgreSQL) | `a9589aa` |
+| Pilot EFB back end 438 passed on SQLite and 438 on PostgreSQL | `a9589aa` |
+| UDL front end 160 passed; Pilot EFB front end 157 passed | `a9589aa` (EFB front end: 160 at `aff1878` after 3 added tests) |
+| Playwright regression 38/38 (37/38 in one earlier full run) | `aff1878`, final run |
+| Playwright signed-in 27/28 (one date-dependent failure) | `aff1878` |
+| Formal integration acceptance 14/14 | combined evidence: live API and UI checks on `a9589aa` and `aff1878` |
+| Consumer-key handoff about 3 s; WOM Rev 8 installed about 4.4 s after release | live runs on `a9589aa` |
+| "New releases" list updates in an open window about 8.5 s after release | live run on `aff1878` |
+
+Details and limits: [docs/validation/FINAL-VALIDATION-REPORT.md](docs/validation/FINAL-VALIDATION-REPORT.md).
+
+## Known limitations
+
+- One signed-in Playwright test is date-dependent (FM-S100 Rev 3 became effective on 2026-12-01) and fails; not an application defect.
+- Physical iPad testing was not independently completed (browser emulation only).
+- Opening Bulletin 26-01 logs an expected `NO_PREVIOUS_REVISION` 404 (Rev 1 is the earliest revision).
+- The SSI reader note is implemented in Pilot EFB but was not verified live; compliance tags are stored as backend metadata and are not rendered in Pilot EFB.
+- Offline annotation sync and pilot revision acknowledgment are covered by automated tests, not live validation.
+- Prototype consumer-token limits: the key is stored in plaintext in Pilot EFB's SQLite database (never sent to a browser); UDL's "add consumer" response shows it once to the administrator; a consumer token can read released revisions not allocated to it; there is no token expiry. Connection status stays "connected" while UDL is down.
+- Full list: [docs/validation/KNOWN-LIMITATIONS-AND-SECURITY.md](docs/validation/KNOWN-LIMITATIONS-AND-SECURITY.md).
+
+## Documentation index
+
+| Document | Purpose |
+|---|---|
+| [docs/DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md) | Recreate the demonstration on another laptop |
+| [docs/validation/CLIENT-DEMO-RUNBOOK.md](docs/validation/CLIENT-DEMO-RUNBOOK.md) | Presenter's script and what not to claim |
+| [docs/validation/FINAL-VALIDATION-REPORT.md](docs/validation/FINAL-VALIDATION-REPORT.md) | Test and acceptance results by stage |
+| [docs/validation/KNOWN-LIMITATIONS-AND-SECURITY.md](docs/validation/KNOWN-LIMITATIONS-AND-SECURITY.md) | Limitations and token findings |
+| [docs/validation/SSI-COMPLIANCE-SOURCE-AUDIT.md](docs/validation/SSI-COMPLIANCE-SOURCE-AUDIT.md) | SSI and compliance source audit |

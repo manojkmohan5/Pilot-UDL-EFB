@@ -49,7 +49,7 @@ async function getJson<T>(path: string): Promise<T | undefined> {
   }
 }
 
-export function AdminPortalReleases({ onInstalled }: { onInstalled?: () => void }) {
+export function AdminPortalReleases({ onInstalled, refreshKey = 0 }: { onInstalled?: () => void; refreshKey?: number }) {
   const [packages, setPackages] = useState<IntegrationPackage[]>();
   const [events, setEvents] = useState<IntegrationEvent[]>([]);
   const [busy, setBusy] = useState<number>();
@@ -60,13 +60,15 @@ export function AdminPortalReleases({ onInstalled }: { onInstalled?: () => void 
       getJson<{ packages: IntegrationPackage[] }>("/api/integration/packages/"),
       getJson<{ events: IntegrationEvent[] }>("/api/integration/events/"),
     ]);
-    setPackages(p?.packages);
-    setEvents(e?.events ?? []);
+    // A reload that fails (offline, server busy) keeps what is already shown; the next one tries again.
+    if (p) setPackages(p.packages);
+    if (e) setEvents(e.events);
   }, []);
 
+  // On mount, and again whenever the library's connection check sees new data (refreshKey, from UdlConnection).
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, refreshKey]);
 
   if (!packages) return null;
   const waiting = packages.filter((entry) => entry.download === "user" && entry.status !== "installed");

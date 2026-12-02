@@ -222,6 +222,8 @@ export function ApiDocumentLibrary() {
 
   // New revisions arrived from United Document Library: reload the list in place, without the loading screen.
   const [arrivals, setArrivals] = useState(0);
+  // The "New releases" list reloads when the connection check sees new events or packages (no loading screen).
+  const [releaseChanges, setReleaseChanges] = useState(0);
   useEffect(() => {
     if (arrivals === 0) return;
     const controller = new AbortController();
@@ -249,13 +251,13 @@ export function ApiDocumentLibrary() {
 
   return (
     <LibraryFrame checklists={<ChecklistSection />} documents={documents}>
-      {AUTH_ENABLED && <UdlConnection onInstalled={() => setArrivals((value) => value + 1)} />}
+      {AUTH_ENABLED && <UdlConnection onChange={() => setReleaseChanges((value) => value + 1)} onInstalled={() => setArrivals((value) => value + 1)} />}
       {documents.length === 0 ? (
         <EmptyState message="No documents are available." />
       ) : (
         <LibraryContent documents={documents} />
       )}
-      {AUTH_ENABLED && <AdminPortalReleases onInstalled={() => setAttempt((value) => value + 1)} />}
+      {AUTH_ENABLED && <AdminPortalReleases onInstalled={() => setAttempt((value) => value + 1)} refreshKey={releaseChanges} />}
       <OfflinePanel />
     </LibraryFrame>
   );

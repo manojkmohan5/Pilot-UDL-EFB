@@ -55,11 +55,15 @@ function describe({ state, paired, consumer, fingerprint, sentBy, collectedAt }:
   ];
 }
 
-export function UdlConnection({ onInstalled }: { onInstalled?: () => void }) {
+export function UdlConnection({ onInstalled, onChange }: { onInstalled?: () => void; onChange?: () => void }) {
   const [status, setStatus] = useState<IntegrationStatus>();
   const installed = useRef<number | undefined>(undefined);
   const notify = useRef(onInstalled);
   notify.current = onInstalled;
+  // onChange: the server's package counts or its last events poll moved since the previous answer.
+  const changed = useRef(onChange);
+  changed.current = onChange;
+  const seen = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     let active = true;
@@ -83,7 +87,12 @@ export function UdlConnection({ onInstalled }: { onInstalled?: () => void }) {
         notify.current?.();
         void syncOfflineLibrary();
       }
-      if (next) installed.current = count;
+      if (next) {
+        installed.current = count;
+        const signature = JSON.stringify([next.packages, next.lastEventsPoll]);
+        if (seen.current !== undefined && signature !== seen.current) changed.current?.();
+        seen.current = signature;
+      }
       // Quickly while the key or the first manuals are on their way; slowly once they are here, or offline.
       const soon = next !== undefined && !(next.connection.state === "connected" && count > 0);
       if (!stop) timer = window.setTimeout(load, soon ? 3_000 : 15_000);

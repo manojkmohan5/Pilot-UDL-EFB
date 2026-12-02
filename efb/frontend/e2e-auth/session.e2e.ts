@@ -4,11 +4,11 @@ import { API, SESSION_KEY, saveEverything, savedPackageKeys, signIn } from "./he
 test("the session survives a reload and an app restart", async ({ context, page }) => {
   await signIn(page, "P-100");
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Document library" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Document library", exact: true })).toBeVisible();
   await page.close();
   const restarted = await context.newPage(); // same device storage, new app instance
   await restarted.goto("/");
-  await expect(restarted.getByRole("heading", { name: "Document library" })).toBeVisible();
+  await expect(restarted.getByRole("heading", { name: "Document library", exact: true })).toBeVisible();
   await expect(restarted).not.toHaveURL(/\/sign-in/);
 });
 
@@ -30,7 +30,7 @@ test("when the session expires in flight, saved manuals stay readable offline an
   }, SESSION_KEY);
   await context.setOffline(true);
   await page.reload(); // cold start offline, served by the service worker
-  await expect(page.getByRole("heading", { name: "Document library" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Document library", exact: true })).toBeVisible();
   await page.goto("/reader/FM-S100/2?topicId=fm100-t1193");
   await expect(page.locator(".topic-number").first()).toHaveText("01.10.1");
 

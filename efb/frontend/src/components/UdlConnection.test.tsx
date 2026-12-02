@@ -69,4 +69,20 @@ describe("United Document Library connection", () => {
     expect(container.innerHTML).toBe("");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+  it("tells the library when the server's counts or last events poll change, never on the first answer", async () => {
+    vi.useFakeTimers();
+    const at = (lastEventsPoll: string | null, installed = 11) => ({ ...status(connected, installed), lastEventsPoll });
+    const answers = [at("2026-12-01T22:00:00Z"), at("2026-12-01T22:00:00Z"), at("2026-12-01T22:00:30Z"), at("2026-12-01T22:00:30Z", 12)];
+    vi.stubGlobal("fetch", vi.fn(() => answer(answers.length > 1 ? answers.shift() : answers[0])));
+    const changed = vi.fn();
+    render(<UdlConnection onChange={changed} />);
+    await tick(0);
+    expect(changed).not.toHaveBeenCalled(); // first answer: nothing to compare with
+    await tick(15_000);
+    expect(changed).not.toHaveBeenCalled(); // same poll, same counts
+    await tick(15_000);
+    expect(changed).toHaveBeenCalledTimes(1); // a new events poll
+    await tick(15_000);
+    expect(changed).toHaveBeenCalledTimes(2); // an install
+  });
 });

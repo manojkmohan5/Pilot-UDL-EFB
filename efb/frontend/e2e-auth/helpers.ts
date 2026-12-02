@@ -14,7 +14,7 @@ export async function signIn(page: Page, employeeId: string) {
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).not.toHaveURL(/\/sign-in/);
-  await expect(page.getByRole("heading", { name: "Document library" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Document library", exact: true })).toBeVisible();
 }
 
 /** Sign out from the sign-in page's dialog (works offline too). */
