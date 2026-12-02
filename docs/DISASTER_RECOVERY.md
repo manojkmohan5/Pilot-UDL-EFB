@@ -32,6 +32,29 @@ Everything lives in `<repo>/.demo` (git-ignored; override with `DEMO_HOME=/some/
 media, logs, process list and `secrets.env`. The apps also keep three git-ignored items inside the checkout:
 `efb/backend/db.sqlite3`, `efb/backend/udl_store/` and `efb/backend/auth_data/`.
 
+## Recovery routes
+
+**From GitHub** (tested on 1 December 2026 at commit `f7baf60`: fresh clone, `./demo.sh bootstrap`, 114 s with warm caches, verify all good, 12 installed, 0 failed, 0 pending acknowledgments, WOM Rev 9 absent):
+
+```bash
+git clone -b release/demo-2026-12-02 https://github.com/manojkmohan5/Pilot-UDL-EFB.git
+cd Pilot-UDL-EFB
+./demo.sh bootstrap
+```
+
+**From the git bundle** when GitHub is unavailable (tested at `8512b66`, whose application code and scripts are identical to `f7baf60`; 103 s with warm caches):
+
+```bash
+shasum -a 256 -c Pilot-UDL-EFB-demo-2026-12-02.bundle.sha256     # the checksum file is kept beside the bundle
+git bundle verify Pilot-UDL-EFB-demo-2026-12-02.bundle
+git clone -b release/demo-2026-12-02 Pilot-UDL-EFB-demo-2026-12-02.bundle Pilot-UDL-EFB
+cd Pilot-UDL-EFB && ./demo.sh bootstrap
+```
+
+Needs Python 3.11 to 3.13, Node.js 20 or newer (22 validated) and PostgreSQL 16 or 17 (Homebrew). Passwords are in `.demo/secrets.env` (`./demo.sh credentials` says where). Front page: `http://localhost:5180/?udl=5184&efb=5183` with the default ports. One separate synthetic publication through the live flow reached "Delivered" in 5.6 s.
+
+**Not tested:** a cold-cache install (no `pip` or `npm` caches), Linux, Windows, Python 3.14. After the recovery tests, `f7baf60` changed documentation only.
+
 ## Daily commands
 
 | Command | What it does |
